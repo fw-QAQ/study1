@@ -1,0 +1,1 @@
+extern int hanoi(int n, int from, int to, int left);
