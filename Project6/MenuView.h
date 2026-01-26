@@ -1,7 +1,7 @@
-#pragma once
+﻿#pragma once
 #include "view.h"
 #include "ViewManager.h"
-extern ViewManager view_manager;
+extern ViewManager* viewManager;
 
 class MenuView :public view
 {

@@ -1,73 +1,117 @@
 #include "EnemyPlane.h"
 #include <ctime> 
 #include "view.h"
-/*
-负责人: 都树钱 荣耀
-功能: 处理敌机的核心更新逻辑，包含三部分核心行为：
-1. 控制敌机自动向下移动,若敌机移动到窗口外，将其标记为销毁状态
-2. 累加开火计时器，达到设定的开火间隔帧数后触发自动开火逻辑，随后重置计时器；
-3. 遍历更新所有已发射子弹的位置，标记飞出屏幕的子弹为可销毁状态，最后清理标记为可销毁的子弹并释放对应内存，避免内存泄漏。
-参数: 无
-返回值: 无
-*/
-void EnemyPlane::UPDATE()
+#include "Bullet.h"
+#include"GameViewInfo.h"
+#include "ParticleSystem.h"
+extern ParticleSystem particleSystem;
+
+void EnemyPlane::UPDATE(int playerX, int playerY)
 {
-    //在此实现
+    if (!isAlive)
+    {
+        p_x = -500, p_y = -500;
+        clearInvalidBullets(); // 清理子弹
+        return;
+    }
+    EnemyPlane::shoot();
+    EnemyPlane::move(playerX, playerY);
+    for (auto& bullet : bullets)
+    {
+        bullet->move();
+        bullet->isOutScreen(); // 标记飞出的子弹
+    }
+    clearInvalidBullets(); // 统一清理无效子弹
 }
 
-/*
-负责人:
-功能: 实现敌机的视觉渲染逻辑，核心行为：
-绘制敌机的图形表现（默认使用红色矩形占位，后续可替换为自定义敌机图片），
-与玩家战机的蓝色矩形形成视觉区分，确保敌机在黑色背景的游戏窗口中清晰可见。
-参数: 无
-返回值: 无
-*/
+
 void EnemyPlane::DRAW()
 {
-    //在此实现
+    //绘制敌机
+    if (!isAlive) return;
+    putimage_new(p_x, p_y, &enemy_plane1);
+    for (Bullet* bullet : bullets) {
+        bullet->draw();
+    }
+    // 绘制子弹
+    for (auto& bullet : bullets)
+    {
+        bullet->draw();
+    }
 }
 
-/*
-负责人: 
-功能: 实现敌机的自动开火逻辑，核心步骤：
-1. 计算子弹生成坐标（飞机中下部居中位置，保证子弹从敌机底部发射且不与敌机本体重叠）；
-2. 创建向下飞行的敌机子弹对象（指定伤害、尺寸、移动速度）；
-3. 将子弹指针添加到敌机子弹容器中统一管理，便于后续更新、碰撞检测和内存清理。
-参数: 无
-返回值: 无
-*/
 
 void EnemyPlane::shoot()
 {
-    //在此实现
+    static int shoot_counter = 0; // 局部静态计数器
+    shoot_counter++;
+
+    // 每30帧发射一次
+    if (shoot_counter % 30 == 0)
+    {
+        int b_damage = 4;
+        int b_speed = 10;
+        int b_w = 20;
+        int b_h = 30;
+        int b_x = p_x + (p_w - b_w) / 2;
+        int b_y = p_y + b_h + 3;
+
+        bullets.push_back(new Bullet(b_damage, b_w, b_h, b_speed, b_x, b_y));
+        shoot_counter = 0; // 重置计数器
+    }
+
+}
+void EnemyPlane::move(int x, int y) {
+    p_y += p_yspeed;
+    if (p_y < -(p_h + 15) || p_y>500) {
+        p_yspeed = -p_yspeed;
+    }
+    p_x += p_xspeed;
+    if (p_xspeed > 0 && p_x > x + 260 || p_xspeed < 0 && p_x < x - 60) {
+        p_xspeed = -p_xspeed;
+    }
 }
 
-/*
-负责人：
-功能:初始化敌机生成位置，在窗口外的某些区域生成，然后移动到界面内
-*/
 void EnemyPlane::initPosition()
 {
-    //在此实现
-}
-/*
-负责人：
-功能：当敌机不存活时消除敌机战机
-参数：敌机
-返回值：void
-*/
-void EnemyPlane::clear(EnemyPlane&enemyPlane) {
-    //在此实现
+
+    int cases = rand() % 3;
+    if (cases == 0) {
+        p_x = -(p_w + 15);
+        p_y = rand() % 500;
+    }
+    else if (cases == 1) {
+        p_x = 640 + p_w + 15;
+        p_y = rand() % 500;
+    }
+    else if (cases == 2) {
+        p_x = rand() % 640;
+        p_y = -(p_h + 15);
+    }
 }
 
-/*
-负责人：
-功能：敌机被子弹击中，扣除相应生命值
-参数: damage 子弹的伤害
-返回值 void
-*/
 void EnemyPlane::take_damage(int damage)
 {
-    //在此实现
+    if (!isAlive) return;
+    p_hp -= damage;
+    //敌机死亡时，发射粒子
+    if (p_hp <= 0)
+    {
+        isAlive = false;
+        for (int i = 0; i < 50; i++)
+        {
+            particleSystem.Emit(ParticleFactory::Fireworks(getpositionX(), getpositionY()));
+
+        }
+        return;
+    }
+}
+float EnemyPlane::getpositionX() const
+{
+    return static_cast<float>(Plane::p_x);
+}
+
+float EnemyPlane::getpositionY() const
+{
+    return static_cast<float>(Plane::p_y);
 }

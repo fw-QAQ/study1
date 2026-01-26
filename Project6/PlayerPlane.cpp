@@ -1,58 +1,216 @@
 #include "PlayerPlane.h"
-#include <windows.h> 
+#include <windows.h>
+#include <easyx.h>
+#include "view.h"
+#include"GameViewInfo.h"
 
 
-/*
-负责人: 都树钱 荣耀
-功能: 处理玩家战机的核心更新逻辑，
-包含三部分核心行为：
-1. 监听WASD按键事件，控制战机上下左右移动并限制移动边界（防止飞出游戏窗口）
-2. 监听空格键按下事件，触发子弹发射逻辑；按下空格->调用shoot()
-3. 遍历更新所有已发射子弹的位置，
-标记飞出屏幕的子弹为可销毁状态，
-最后清理标记为可销毁的子弹并释放对应内存，避免内存泄漏。
-参数: 无
-返回值: 无
-*/
-void PlayerPlane::UPDATE()
+// 飞机类型初始化
+
+void PlayerPlane::PlaneTypeInit(PlaneType type)
 {
-    //在此实现
+    p_Type = type;
+    switch (type)
+    {
+    case PlaneType::PLAYER1:
+    {
+        p_xspeed = 10;
+        p_yspeed = 10;
+        p_hp = 100;
+        p_max_hp = 100;
+        p_vampireRate = 0.0f;
+        p_vampireMaxHeal = 0;
+        loadimage(&player1, _T("./Asset/plane/player_plane_1.png"), 50, 35, 1);
+        break;
+    }
+    case PlaneType::PLAYER2:
+    {
+        p_xspeed = 12;
+        p_yspeed = 12;
+        p_hp = 80;
+        p_max_hp = 80;
+        p_vampireRate = 0.2f;//回血率20%
+        p_vampireMaxHeal = 5; //单次最大回血5 ,避免一下回复过多
+        loadimage(&player1, _T("./Asset/plane/player_plane_2.png"), 50, 35, 1);
+        break;
+    }
+    case PlaneType::PLAYER3:
+    {
+        p_xspeed = 10;
+        p_yspeed = 10;
+        p_hp = 100;
+        p_max_hp = 100;
+        p_vampireRate = 0.0f;
+        p_vampireMaxHeal = 0;
+        loadimage(&player1, _T("./Asset/plane/player_plane_3.png"), 50, 35, 1);
+        break;
+    }
+
+
+    default:
+        // 默认走基础机型配置，避免未定义行为
+        p_xspeed = 10;
+        p_yspeed = 10;
+        p_hp = 100;
+        p_max_hp = 100;
+        p_vampireRate = 0.0f;
+        p_vampireMaxHeal = 0;
+        loadimage(&player1, _T("./Asset/plane/player_plane_1.png"), 50, 35, 1);
+        break;
+    }
 }
 
-/*
-负责人: 
-功能: 实现玩家战机的视觉渲染逻辑，包含两部分：
-1. 绘制玩家战机的图形表现（默认使用蓝色矩形占位，后续可替换为自定义飞机图片）；
-2. 在游戏窗口左上角绘制玩家当前血量文本，直观展示剩余生命值，提升游戏交互性。
-参数: 无
-返回值: 无
-*/
+// 玩家核心更新逻辑
+void PlayerPlane::UPDATE(int playerX, int playerY)
+{
+    // 1. WASD移动 + 边界限制
+    if (GetAsyncKeyState('W') & 0x8000)
+    {
+        p_y -= p_yspeed;
+        if (p_y < 0) p_y = 0;
+    }
+    if (GetAsyncKeyState('S') & 0x8000)
+    {
+        p_y += p_yspeed;
+        if (p_y > 960 - p_h) p_y = 960 - p_h;
+    }
+    if (GetAsyncKeyState('A') & 0x8000)
+    {
+        p_x -= p_xspeed;
+        if (p_x < 0) p_x = 0;
+    }
+    if (GetAsyncKeyState('D') & 0x8000)
+    {
+        p_x += p_xspeed;
+        if (p_x > 640 - p_w) p_x = 640 - p_w;
+    }
+    // 2. 空格键发射子弹
+    if (GetAsyncKeyState(VK_SPACE) & 0x8000)
+    {
+        shoot();
+    }
+
+    // 3. 统一更新子弹（调用Bullet::move + isOutScreen）
+    for (auto& bullet : bullets)
+    {
+        bullet->move();
+        bullet->isOutScreen(); // 标记飞出的子弹
+    }
+    clearInvalidBullets(); // 统一清理无效子弹
+}
+
+// 绘制玩家飞机+子弹+血量
 void PlayerPlane::DRAW()
 {
-  
+    // 绘制玩家飞机
+    putimage_new(p_x, p_y, &player1);
+    // 绘制子弹（统一调用Bullet::draw）
+    for (auto& bullet : bullets)
+    {
+        bullet->draw();
+    }
+
 }
 
-/*
-负责人:
-功能: 实现玩家战机的子弹发射逻辑，核心步骤：
-1. 检测子弹容器中最后一颗子弹的位置，实现连发防抖（避免短时间按空格导致子弹堆叠）；
-2. 计算子弹生成坐标（飞机中上部居中位置，保证子弹从战机顶部发射不重叠）；
-3. 创建向上飞行的玩家子弹对象（指定伤害、尺寸、移动速度），并将子弹指针添加到玩家子弹容器中统一管理。
-参数: 无
-返回值: 无
-*/
+
+// 玩家发射子弹
 void PlayerPlane::shoot()
 {
-  //在此实现
+
+    static int P_shoot_counter = 0;
+    P_shoot_counter++;
+    if (P_shoot_counter % 8 == 0) {
+        P_shoot_counter = (P_shoot_counter + 1) % 8;
+        // 子弹参数（向上飞行，speed为负）
+        int bullet_w = 10;
+        int bullet_h = 10;
+        int bullet_x = p_x + (p_w - bullet_w) / 2;
+        int bullet_y = p_y - 10;
+        int bullet_damage = 5;
+        int bullet_speed = -20; // 负数值：向上移动
+        switch (p_Type)
+        {
+        case PlaneType::PLAYER1:
+        {
+            int bullet_damage = 5;
+            int bullet_speed = -20;
+
+            break;
+        }
+        case PlaneType::PLAYER2:
+        {
+            int bullet_damage = 5;
+            int bullet_speed = -20;
+
+            break;
+        }
+        case PlaneType::PLAYER3:
+        {
+            // 1. 定义散射弹特有的属性
+           // --- 锐角参数设置 ---
+            int scatter_damage = 4;   // 散弹单发伤害略低
+            int vy = -20;             // 垂直速度（快）
+            int vx = 4;               // 水平速度（慢）-> 4/20 的比例会形成很窄的锐角
+
+            // 1. 左侧子弹 (向左微偏)
+            Bullet* left = new Bullet(scatter_damage, 9, 9, vy, bullet_x, bullet_y, BulletType::PLAYER_SCATTER);
+            left->setScatterXSpeed(-vx); // X轴速度 -4
+            bullets.push_back(left);
+
+            // 2. 中间子弹 (直线)
+            Bullet* mid = new Bullet(scatter_damage, 9, 9, vy, bullet_x, bullet_y, BulletType::PLAYER_SCATTER);
+            mid->setScatterXSpeed(0);    // X轴速度 0
+            bullets.push_back(mid);
+
+            // 3. 右侧子弹 (向右微偏)
+            Bullet* right = new Bullet(scatter_damage, 9, 9, vy, bullet_x, bullet_y, BulletType::PLAYER_SCATTER);
+            right->setScatterXSpeed(vx); // X轴速度 +4
+            bullets.push_back(right);
+
+            // 重置计数器并直接返回
+            // 防止继续执行下方的通用发射逻辑，避免一次发4颗
+            P_shoot_counter = 0;
+            return;
+        }
+
+        default:
+        {
+
+            int bullet_damage = 5;
+            int bullet_speed = -20;
+
+            break;
+        }
+        }
+
+        bullets.push_back(new Bullet(bullet_damage, bullet_w, bullet_h, bullet_speed, bullet_x, bullet_y));
+
+        // 计数器归零
+        P_shoot_counter = 0;
+    }
 }
 
-/*
-负责人：
-功能：玩家战机被敌机子弹击中，扣除相应生命值
-参数: damage 子弹的伤害
-返回值 void
-*/
+// 玩家受击逻辑
 void PlayerPlane::take_damage(int damage)
 {
-    //在此实现
+    if (p_hp <= 0) return;
+    p_hp -= damage;
+    if (p_hp < 0) p_hp = 0;
+}
+
+//吸血飞机逻辑
+void PlayerPlane::vampireHeal(int damageDealt)
+{
+    if (p_Type != PlaneType::PLAYER2 || p_vampireRate <= 0) {
+        return;
+
+    }
+    int healAmount = static_cast<int>(damageDealt * p_vampireRate);
+    healAmount = min(healAmount, p_vampireMaxHeal);
+
+    p_hp += healAmount;
+    if (p_hp > p_max_hp)
+    {
+        p_hp = p_max_hp;
+    }
 }

@@ -1,8 +1,9 @@
-#pragma once
+﻿#pragma once
 #include <graphics.h>
 #include <iostream>
 #include <Windows.h>
 #include <mmsystem.h>
+
 #pragma comment(lib, "winmm.lib")
 inline void putimage_new(int x, int y, IMAGE* img) {
 	int w = img->getwidth();

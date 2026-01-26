@@ -22,6 +22,33 @@
     <Filter Include="Plane">
       <UniqueIdentifier>{2e64ab55-fc39-4f69-81df-a271bc37c54e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="View\EndView">
+      <UniqueIdentifier>{2a8c6373-15a2-4638-b15a-19a81a499410}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="View\GameViewInfo">
+      <UniqueIdentifier>{34779ccc-7eb6-4196-b4cf-d35b568f0e33}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="View\MenuView">
+      <UniqueIdentifier>{02c4e77f-8eb9-43f3-bf2f-53a5830bbdb5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="View\SetView">
+      <UniqueIdentifier>{246eab01-a71d-4c06-bca3-bdfb07919ecc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="View\TeamInfo">
+      <UniqueIdentifier>{b5884b5e-20bd-4b83-8112-5160d90f57f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="View\ViewManager">
+      <UniqueIdentifier>{1b41a325-6dc4-424d-9629-fc99bf6a3311}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="View\PauseView">
+      <UniqueIdentifier>{33c8d0a3-56d8-4aab-b5c8-6f4d456e1db1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="particle">
+      <UniqueIdentifier>{1eed8a3b-8b27-48a0-886f-82f2b253b9a4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="View\RateView">
+      <UniqueIdentifier>{fd1d643d-f9ab-47a2-a936-6c0fc10bb244}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -42,14 +69,32 @@
     <ClCompile Include="EnemyPlane.cpp">
       <Filter>Plane</Filter>
     </ClCompile>
-    <ClCompile Include="MenuView.cpp">
-      <Filter>View</Filter>
+    <ClCompile Include="EndView.cpp">
+      <Filter>View\EndView</Filter>
     </ClCompile>
     <ClCompile Include="GameViewInfo.cpp">
-      <Filter>View</Filter>
+      <Filter>View\GameViewInfo</Filter>
     </ClCompile>
-    <ClCompile Include="EndView.cpp">
-      <Filter>View</Filter>
+    <ClCompile Include="MenuView.cpp">
+      <Filter>View\MenuView</Filter>
+    </ClCompile>
+    <ClCompile Include="SetView.cpp">
+      <Filter>View\SetView</Filter>
+    </ClCompile>
+    <ClCompile Include="TeamInfo.cpp">
+      <Filter>View\TeamInfo</Filter>
+    </ClCompile>
+    <ClCompile Include="PauseView.cpp">
+      <Filter>View\PauseView</Filter>
+    </ClCompile>
+    <ClCompile Include="ParticleSystem.cpp">
+      <Filter>particle</Filter>
+    </ClCompile>
+    <ClCompile Include="Random.cpp">
+      <Filter>particle</Filter>
+    </ClCompile>
+    <ClCompile Include="RateView.cpp">
+      <Filter>View\RateView</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -65,17 +110,41 @@
     <ClInclude Include="view.h">
       <Filter>View</Filter>
     </ClInclude>
-    <ClInclude Include="ViewManager.h">
-      <Filter>View</Filter>
-    </ClInclude>
-    <ClInclude Include="MenuView.h">
-      <Filter>View</Filter>
+    <ClInclude Include="EndView.h">
+      <Filter>View\EndView</Filter>
     </ClInclude>
     <ClInclude Include="GameViewInfo.h">
-      <Filter>View</Filter>
+      <Filter>View\GameViewInfo</Filter>
     </ClInclude>
-    <ClInclude Include="EndView.h">
-      <Filter>View</Filter>
+    <ClInclude Include="MenuView.h">
+      <Filter>View\MenuView</Filter>
+    </ClInclude>
+    <ClInclude Include="SetView.h">
+      <Filter>View\SetView</Filter>
+    </ClInclude>
+    <ClInclude Include="TeamInfo.h">
+      <Filter>View\TeamInfo</Filter>
+    </ClInclude>
+    <ClInclude Include="ViewManager.h">
+      <Filter>View\ViewManager</Filter>
+    </ClInclude>
+    <ClInclude Include="PauseView.h">
+      <Filter>View\PauseView</Filter>
+    </ClInclude>
+    <ClInclude Include="ParticleSystem.h">
+      <Filter>particle</Filter>
+    </ClInclude>
+    <ClInclude Include="vec.h">
+      <Filter>particle</Filter>
+    </ClInclude>
+    <ClInclude Include="Random.h">
+      <Filter>particle</Filter>
+    </ClInclude>
+    <ClInclude Include="RateView.h">
+      <Filter>View\RateView</Filter>
+    </ClInclude>
+    <ClInclude Include="player_data.h">
+      <Filter>View\RateView</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
