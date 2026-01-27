@@ -10,9 +10,9 @@ public:
 		sprintf(outscore, _T("%d"), score);
 		switch (p_type) {
 		case 0:sprintf(name, _T("ÎÞ")); break;
-		case 1:sprintf(name, _T("·É»ú1")); break;
-		case 2:sprintf(name, _T("·É»ú2")); break;
-		case 3:sprintf(name, _T("·É»ú3")); break;
+		case 1:sprintf(name, _T("³õºÅ»ú.Áã")); break;
+		case 2:sprintf(name, _T("²®¾ôºÅ.ºì")); break;
+		case 3:sprintf(name, _T("×°¼×ºÅ.¸Ä")); break;
 		}
 	}
 	player_data(int _p_type, int _score) {
@@ -21,9 +21,9 @@ public:
 		sprintf(outscore, _T("%d"), score);
 		switch (p_type) {
 		case 0:sprintf(name, _T("ÎÞ")); break;
-		case 1:sprintf(name, _T("·É»ú1")); break;
-		case 2:sprintf(name, _T("·É»ú2")); break;
-		case 3:sprintf(name, _T("·É»ú3")); break;
+		case 1:sprintf(name, _T("³õºÅ»ú.Áã")); break;
+		case 2:sprintf(name, _T("²®¾ôºÅ.ºì")); break;
+		case 3:sprintf(name, _T("×°¼×ºÅ.¸Ä")); break;
 		}
 	}
 	~player_data() = default;

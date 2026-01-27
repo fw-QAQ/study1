@@ -20,13 +20,7 @@ public:
     float p_vampireRate = 0.2;            // 吸血率（0.2=20%伤害转化为血量）
     int p_vampireMaxHeal = 5;           // 单次吸血最大恢复量
 
-
-    // 构造函数
-    Plane(int x, int y, int w, int h, int xspeed, int yspeed, int hp)
-        : p_x(x), p_y(y), p_w(w), p_h(h), p_xspeed(xspeed), p_yspeed(yspeed), p_hp(hp)
-    {
-        p_max_hp = hp; // 初始化最大血量
-    }
+    Plane() {}
 
     virtual ~Plane();
 

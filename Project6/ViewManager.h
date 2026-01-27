@@ -7,7 +7,9 @@ extern view* menuView;
 extern view* gameViewInfo;
 extern view* endView;
 extern view* pauseView;
-extern view* rateView;
+extern view* rankView;
+extern view* teamInfo;
+extern view* setView;
 class ViewManager
 {
 public:
@@ -20,7 +22,9 @@ public:
 		GameInfo,
 		End,
 		Pause,
-		Rate
+		Rank,
+		TeamInfo,
+		Set
 	};
 	// 构造函数：初始化时确保currentView不为空（默认设为菜单界面）
 	ViewManager() {
@@ -47,6 +51,21 @@ public:
 			delete endView;
 			endView = nullptr;
 		}
+		if (rankView)
+		{
+			delete rankView;
+			rankView = nullptr;
+		}
+		if (teamInfo)
+		{
+			delete teamInfo;
+			teamInfo = nullptr;
+		}
+		if (setView)
+		{
+			delete setView;
+			setView = nullptr;
+		}
 	}
 
 	// 设置当前界面
@@ -66,24 +85,30 @@ public:
 
 		view* targetView = nullptr;
 		switch (type) {
-		case ViewType::Menu:
-			targetView = menuView;
-			break;
-		case ViewType::GameInfo:
-			targetView = gameViewInfo;
-			break;
-		case ViewType::End:
-			targetView = endView;
-			break;
-		case ViewType::Pause:
-			targetView = pauseView;
-			break;
-		case ViewType::Rate:
-			targetView = rateView;
-			break;
-		default: // 非法类型：默认切回菜单
-			targetView = menuView;
-			break;
+			case ViewType::Menu:
+				targetView = menuView;
+				break;
+			case ViewType::GameInfo:
+				targetView = gameViewInfo;
+				break;
+			case ViewType::End:
+				targetView = endView;
+				break;
+			case ViewType::Pause:
+				targetView = pauseView;
+				break;
+			case ViewType::Rank:
+				targetView = rankView;
+				break;
+			case ViewType::TeamInfo:
+				targetView = teamInfo;
+				break;
+			case ViewType::Set:
+				targetView = setView;
+				break;
+			default: // 非法类型：默认切回菜单
+				targetView = menuView;
+				break;
 		}
 
 		// 目标界面为空时，直接返回（避免崩溃）
@@ -98,6 +123,10 @@ public:
 			{
 				//do nothing
 			}
+			else if (currentView == pauseView && targetView == menuView) 
+			{
+				gameViewInfo->quit();
+			}
 			else
 			{
 				currentView->quit();
@@ -105,8 +134,15 @@ public:
 		}
 		view* tempView = currentView;//临时监测指针，主要用于暂停切换游戏，防止游戏界面再次运行enter
 		currentView = targetView;
-		if (!(tempView == pauseView && targetView == gameViewInfo))//如果不是暂停切回游戏界面则会允许 运行enter()
+		//如果不是暂停切回游戏界面则会允许 运行enter()
+		if (!(tempView == pauseView && targetView == gameViewInfo))
 			currentView->enter();
+	}
+	//处理暂停界面重新开始
+	void switch_to(ViewType type, int flag) {
+		gameViewInfo->quit();
+		currentView = gameViewInfo;
+		currentView->enter();
 	}
 
 	// 统一转发更新指令

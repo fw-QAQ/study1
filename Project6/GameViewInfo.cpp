@@ -2,8 +2,11 @@
 #include "EnemyPlane.h"
 #include "PlayerPlane.h"
 #include "ViewManager.h"
-#include "RateView.h"
+#include "RankView.h"
+#include "setView.h"
 #pragma comment(lib, "msimg32.lib")
+extern view* setView;
+extern PlayerPlane::PlaneType Player_Plane_Type;
 //--------------------定义静态成员变量--------------------
 vector<EnemyPlane*>GameViewInfo::enemyPlane_list;
 int GameViewInfo::level = 0;
@@ -20,7 +23,15 @@ void GameViewInfo::EnemyUpdate(vector<EnemyPlane*>& enemy_list)
 {
 	if (GameViewInfo::counter % 70 == 0)
 	{
-		enemy_list.push_back(new EnemyPlane());
+		enemy_list.push_back(new EnemyPlane(EnemyPlane::Enemy_Type::Enemy1));
+	}
+	if ((GameViewInfo::counter) % (400 - 70 * GameViewInfo::level) == 0)
+	{
+		enemy_list.push_back(new EnemyPlane(EnemyPlane::Enemy_Type::Enemy2));
+	}
+	if ((GameViewInfo::counter) % (2500 - 490 * GameViewInfo::level) == 0)
+	{
+		enemy_list.push_back(new EnemyPlane(EnemyPlane::Enemy_Type::Enemy3));
 	}
 
 	// 更新敌机（传入玩家坐标用于追踪）
@@ -42,6 +53,7 @@ void GameViewInfo::enter()
 	if (!player)
 	{
 		player = new PlayerPlane();
+		player->PlaneTypeInit(Player_Plane_Type);
 	}
 	else {
 		// 情况B：游戏重开，对象已存在。
@@ -115,6 +127,10 @@ void GameViewInfo::EnemyDie()
 			for (auto& bullet : enemy->bullets)
 			{
 				delete bullet;
+				//添加音效
+				mciSendString("open ./Asset/music/soundEffect/boom.mp3 type mpegvideo alias boom_sound", 0, 0, 0);
+				mciSendString("play boom_sound", 0, 0, 0);
+				mciSendString("close boom_sound", 0, 0, 0);
 				bullet = nullptr;
 			}
 			enemy->bullets.clear();
@@ -151,7 +167,7 @@ void GameViewInfo::update()
 	// 游戏结束判断
 	if (player->p_hp <= 0 && viewManager)
 	{   //void RateView::updateBar(int player_type, int _score)
-		RateView().updateBar(player->p_Type, score);  //参数：飞机类型（目前一种飞机），分数
+		RankView().updateBar(player->p_Type, score);  //参数：飞机类型（目前一种飞机），分数
 		viewManager->switch_to(ViewManager::ViewType::End);//游戏结束展示结算画面
 	}
 }
@@ -159,7 +175,7 @@ void GameViewInfo::update()
 
 void GameViewInfo::draw()
 {
-	putimage_new(0, 0, &gameview);
+	putimage_new(0, 0, &gameview_1);
 	//--------------------绘制爆炸效果--------------------
 	// 
 	// 
@@ -247,7 +263,7 @@ void GameViewInfo::handleInput(ExMessage& msg)
 		case VK_SPACE:
 			is_shoot = true;
 			break;
-			/*可拓展其它功能*/
+			
 		}
 	}
 	else if (msg.message == WM_KEYUP)
@@ -269,7 +285,7 @@ void GameViewInfo::handleInput(ExMessage& msg)
 		case ' ':
 			is_shoot = false;
 			break;
-			/*可拓展其它功能*/
+			
 		default:
 			break;
 		}
@@ -298,4 +314,3 @@ void GameViewInfo::quit()
 	}
 	player = NULL;
 }
-/*拓展功能*/

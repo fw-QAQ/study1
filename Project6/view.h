@@ -32,6 +32,6 @@ public:
 	virtual void quit() {
 		//退出界面
 	};
-
+	bool soundEffect_is_open;
 
 };

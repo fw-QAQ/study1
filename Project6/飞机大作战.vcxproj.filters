@@ -46,7 +46,7 @@
     <Filter Include="particle">
       <UniqueIdentifier>{1eed8a3b-8b27-48a0-886f-82f2b253b9a4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="View\RateView">
+    <Filter Include="View\RankView">
       <UniqueIdentifier>{fd1d643d-f9ab-47a2-a936-6c0fc10bb244}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -93,8 +93,8 @@
     <ClCompile Include="Random.cpp">
       <Filter>particle</Filter>
     </ClCompile>
-    <ClCompile Include="RateView.cpp">
-      <Filter>View\RateView</Filter>
+    <ClCompile Include="RankView.cpp">
+      <Filter>View\RankView</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -140,11 +140,11 @@
     <ClInclude Include="Random.h">
       <Filter>particle</Filter>
     </ClInclude>
-    <ClInclude Include="RateView.h">
-      <Filter>View\RateView</Filter>
+    <ClInclude Include="RankView.h">
+      <Filter>View\RankView</Filter>
     </ClInclude>
     <ClInclude Include="player_data.h">
-      <Filter>View\RateView</Filter>
+      <Filter>View\RankView</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

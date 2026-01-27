@@ -1,5 +1,5 @@
 #include "Bullet.h"
-#include "Plane.h" // 必须包含Plane完整定义，因为isCollide用到Plane的成员
+#include "Plane.h" 
 #include "view.h"
 /*
 * 负责人：刘宇飞
@@ -12,9 +12,7 @@ void Bullet::move()
     //在此实现
     b_y += b_speed;
     // 散射子弹额外X轴移动
-    if (b_type == BulletType::PLAYER_SCATTER) {
-        b_x += b_scatter_x_speed;
-    }
+    b_x += b_scatter_x_speed;
 }
 
 
@@ -62,10 +60,6 @@ bool Bullet::isCollide(Plane* plane)
     //判定碰撞并处理
     if (!noCollision)
     {
-        // 穿透子弹击中后不销毁，其他子弹销毁
-        if (b_type != BulletType::PLAYER_PIERCE) {
-            isDelete = true;
-        }
         plane->take_damage(b_damage);
         return true; // 返回击中状态
     }

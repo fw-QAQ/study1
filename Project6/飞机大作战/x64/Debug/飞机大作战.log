@@ -1,37 +1,139 @@
-﻿  main.cpp
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\Plane.h(20,27): warning C4305: “初始化”: 从“double”到“float”截断
+﻿  Bullet..cpp
+C:\Users\荣耀\Desktop\飞机大作战1_26\Plane.h(20,27): warning C4305: “初始化”: 从“double”到“float”截断
+  (编译源文件“Bullet..cpp”)
+  
+  EndView.cpp
+C:\Users\荣耀\Desktop\飞机大作战1_26\Plane.h(20,27): warning C4305: “初始化”: 从“double”到“float”截断
+  (编译源文件“EndView.cpp”)
+  
+  EnemyPlane.cpp
+C:\Users\荣耀\Desktop\飞机大作战1_26\Plane.h(20,27): warning C4305: “初始化”: 从“double”到“float”截断
+  (编译源文件“EnemyPlane.cpp”)
+  
+  GameViewInfo.cpp
+C:\Users\荣耀\Desktop\飞机大作战1_26\Plane.h(20,27): warning C4305: “初始化”: 从“double”到“float”截断
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\include\filesystem(12): warning STL4038: The contents of <filesystem> are available only with C++17 or later.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(10,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(12,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(13,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(14,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(15,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(21,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(23,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(24,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(25,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(26,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“GameViewInfo.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\GameViewInfo.cpp(202,2): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  MenuView.cpp
+  ParticleSystem.cpp
+  PauseView.cpp
+  Plane.cpp
+C:\Users\荣耀\Desktop\飞机大作战1_26\Plane.h(20,27): warning C4305: “初始化”: 从“double”到“float”截断
+  (编译源文件“Plane.cpp”)
+  
+  Plane.h
+C:\Users\荣耀\Desktop\飞机大作战1_26\Plane.h(20,27): warning C4305: “初始化”: 从“double”到“float”截断
+  PlayerPlane.cpp
+C:\Users\荣耀\Desktop\飞机大作战1_26\Plane.h(20,27): warning C4305: “初始化”: 从“double”到“float”截断
+  (编译源文件“PlayerPlane.cpp”)
+  
+  main.cpp
+C:\Users\荣耀\Desktop\飞机大作战1_26\Plane.h(20,27): warning C4305: “初始化”: 从“double”到“float”截断
   (编译源文件“main.cpp”)
   
 C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\include\filesystem(12): warning STL4038: The contents of <filesystem> are available only with C++17 or later.
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\player_data.h(10,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(10,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   (编译源文件“main.cpp”)
   
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\player_data.h(12,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(12,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   (编译源文件“main.cpp”)
   
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\player_data.h(13,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(13,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   (编译源文件“main.cpp”)
   
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\player_data.h(14,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(14,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   (编译源文件“main.cpp”)
   
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\player_data.h(15,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(15,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   (编译源文件“main.cpp”)
   
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\player_data.h(21,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(21,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   (编译源文件“main.cpp”)
   
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\player_data.h(23,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(23,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   (编译源文件“main.cpp”)
   
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\player_data.h(24,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(24,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   (编译源文件“main.cpp”)
   
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\player_data.h(25,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(25,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   (编译源文件“main.cpp”)
   
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\player_data.h(26,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(26,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
   (编译源文件“main.cpp”)
   
-C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\main.cpp(27,15): warning C4244: “参数”: 从“time_t”转换到“unsigned int”，可能丢失数据
-  飞机大作战.vcxproj -> C:\Users\荣耀\Desktop\项目\飞机大战1_25\飞机大战1_25\x64\Debug\飞机大作战.exe
+C:\Users\荣耀\Desktop\飞机大作战1_26\main.cpp(33,15): warning C4244: “参数”: 从“time_t”转换到“unsigned int”，可能丢失数据
+  Random.cpp
+  RankView.cpp
+C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\include\filesystem(12): warning STL4038: The contents of <filesystem> are available only with C++17 or later.
+C:\Users\荣耀\Desktop\飞机大作战1_26\Plane.h(20,27): warning C4305: “初始化”: 从“double”到“float”截断
+  (编译源文件“RankView.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(10,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“RankView.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(12,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“RankView.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(13,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“RankView.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(14,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“RankView.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(15,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“RankView.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(21,3): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“RankView.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(23,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“RankView.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(24,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“RankView.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(25,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“RankView.cpp”)
+  
+C:\Users\荣耀\Desktop\飞机大作战1_26\player_data.h(26,10): warning C4996: 'sprintf': This function or variable may be unsafe. Consider using sprintf_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details.
+  (编译源文件“RankView.cpp”)
+  
+  SetView.cpp
+C:\Users\荣耀\Desktop\飞机大作战1_26\SetView.cpp(18,63): warning C4244: “参数”: 从“double”转换到“int”，可能丢失数据
+  TeamInfo.cpp
+  正在生成代码...
+飞机大作战\x64\Debug\Plane.obj : warning LNK4042: 对象被多次指定；已忽略多余的指定
+  飞机大作战.vcxproj -> C:\Users\荣耀\Desktop\飞机大作战1_26\x64\Debug\飞机大作战.exe

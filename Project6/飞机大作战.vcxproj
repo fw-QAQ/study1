@@ -135,7 +135,7 @@
     <ClCompile Include="PlayerPlane.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Random.cpp" />
-    <ClCompile Include="RateView.cpp" />
+    <ClCompile Include="RankView.cpp" />
     <ClCompile Include="SetView.cpp" />
     <ClCompile Include="TeamInfo.cpp" />
   </ItemGroup>
@@ -150,7 +150,7 @@
     <ClInclude Include="PlayerPlane.h" />
     <ClInclude Include="player_data.h" />
     <ClInclude Include="Random.h" />
-    <ClInclude Include="RateView.h" />
+    <ClInclude Include="RankView.h" />
     <ClInclude Include="SetView.h" />
     <ClInclude Include="TeamInfo.h" />
     <ClInclude Include="vec.h" />

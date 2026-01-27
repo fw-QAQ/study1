@@ -14,35 +14,35 @@ void PlayerPlane::PlaneTypeInit(PlaneType type)
     {
     case PlaneType::PLAYER1:
     {
-        p_xspeed = 10;
-        p_yspeed = 10;
+        p_xspeed = 6;
+        p_yspeed = 6;
         p_hp = 100;
         p_max_hp = 100;
         p_vampireRate = 0.0f;
         p_vampireMaxHeal = 0;
-        loadimage(&player1, _T("./Asset/plane/player_plane_1.png"), 50, 35, 1);
+        loadimage(&player1, _T("./Asset/plane/player_plane/player_plane_4.png"), 50, 35, 1);
         break;
     }
     case PlaneType::PLAYER2:
     {
-        p_xspeed = 12;
-        p_yspeed = 12;
+        p_xspeed = 8;
+        p_yspeed = 8;
         p_hp = 80;
         p_max_hp = 80;
         p_vampireRate = 0.2f;//回血率20%
         p_vampireMaxHeal = 5; //单次最大回血5 ,避免一下回复过多
-        loadimage(&player1, _T("./Asset/plane/player_plane_2.png"), 50, 35, 1);
+        loadimage(&player1, _T("./Asset/plane/player_plane/player_plane_2.png"), 50, 35, 1);
         break;
     }
     case PlaneType::PLAYER3:
     {
-        p_xspeed = 10;
-        p_yspeed = 10;
-        p_hp = 100;
-        p_max_hp = 100;
+        p_xspeed = 4;
+        p_yspeed = 4;
+        p_hp = 140;
+        p_max_hp = 140;
         p_vampireRate = 0.0f;
         p_vampireMaxHeal = 0;
-        loadimage(&player1, _T("./Asset/plane/player_plane_3.png"), 50, 35, 1);
+        loadimage(&player1, _T("./Asset/plane/player_plane/player_plane_6.png"), 60, 50, 1);
         break;
     }
 
@@ -134,6 +134,7 @@ void PlayerPlane::shoot()
         {
             int bullet_damage = 5;
             int bullet_speed = -20;
+            bullets.push_back(new Bullet(bullet_damage, bullet_w, bullet_h, bullet_speed, bullet_x, bullet_y, BulletType::PLAYER_NORMAL));
 
             break;
         }
@@ -141,6 +142,7 @@ void PlayerPlane::shoot()
         {
             int bullet_damage = 5;
             int bullet_speed = -20;
+            bullets.push_back(new Bullet(bullet_damage, bullet_w, bullet_h, bullet_speed, bullet_x, bullet_y, BulletType::PLAYER_HEAL));
 
             break;
         }
@@ -153,17 +155,17 @@ void PlayerPlane::shoot()
             int vx = 4;               // 水平速度（慢）-> 4/20 的比例会形成很窄的锐角
 
             // 1. 左侧子弹 (向左微偏)
-            Bullet* left = new Bullet(scatter_damage, 9, 9, vy, bullet_x, bullet_y, BulletType::PLAYER_SCATTER);
+            Bullet* left = new Bullet(scatter_damage, 10, 15, vy, bullet_x, bullet_y, BulletType::PLAYER_SCATTER);
             left->setScatterXSpeed(-vx); // X轴速度 -4
             bullets.push_back(left);
 
             // 2. 中间子弹 (直线)
-            Bullet* mid = new Bullet(scatter_damage, 9, 9, vy, bullet_x, bullet_y, BulletType::PLAYER_SCATTER);
+            Bullet* mid = new Bullet(scatter_damage, 10, 15, vy, bullet_x, bullet_y, BulletType::PLAYER_SCATTER);
             mid->setScatterXSpeed(0);    // X轴速度 0
             bullets.push_back(mid);
 
             // 3. 右侧子弹 (向右微偏)
-            Bullet* right = new Bullet(scatter_damage, 9, 9, vy, bullet_x, bullet_y, BulletType::PLAYER_SCATTER);
+            Bullet* right = new Bullet(scatter_damage, 10, 15, vy, bullet_x, bullet_y, BulletType::PLAYER_SCATTER);
             right->setScatterXSpeed(vx); // X轴速度 +4
             bullets.push_back(right);
 
@@ -182,8 +184,6 @@ void PlayerPlane::shoot()
             break;
         }
         }
-
-        bullets.push_back(new Bullet(bullet_damage, bullet_w, bullet_h, bullet_speed, bullet_x, bullet_y));
 
         // 计数器归零
         P_shoot_counter = 0;

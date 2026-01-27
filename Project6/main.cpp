@@ -9,31 +9,40 @@
 #include "MenuView.h"
 #include "ParticleSystem.h"
 #include"PauseView.h"
-#include"RateView.h"
+#include"RankView.h"
+#include "TeamInfo.h"
+#include "SetView.h"
 #pragma comment(lib, "msimg32.lib")
 vector<player_data>p_dateBar;  //榜单上10个成绩
 PlayerPlane* player = new PlayerPlane();
+PlayerPlane::PlaneType Player_Plane_Type;
 ViewManager* viewManager = new ViewManager();
 view* menuView = new MenuView();
 view* gameViewInfo = new GameViewInfo();
 view* endView = new EndView();
 view* pauseView=new PauseView();
-view* rateView = new RateView();
+view* rankView = new RankView();
+view* teamInfo = new TeamInfo();
+view* setView = new SetView();
 //粒子系统实例
 ParticleSystem particleSystem;
 int main()
 {
-    player->PlaneTypeInit(PlayerPlane::PlaneType::PLAYER3);
+    Player_Plane_Type = PlayerPlane::PlaneType::PLAYER1;
+    player->PlaneTypeInit(Player_Plane_Type);
     srand(time(0)); // 初始化随机数种子
     // 1. 初始化图形界面（640×960）
     initgraph(640, 960);
     SetWindowText(GetHWnd(), _T("飞机大战"));
     //读入玩家数据
-    RateView().readPlayerDate();
+    RankView().readPlayerDate();
     //粒子特性
 
     // 2. 初始化视图管理器
     viewManager->set_current_view(menuView);
+    //播放背景音乐
+    mciSendString("open ./Asset/music/bgm/bgm_2.mp3  type mpegvideo alias BGM", NULL, 0, NULL);
+    mciSendString("play BGM repeat", NULL, 0, NULL);
 
     // 3. 游戏主循环
     ExMessage msg;

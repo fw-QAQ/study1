@@ -7,10 +7,12 @@ using namespace std;
 class Plane;
 // 子弹类型枚举（四种核心类型）
 enum class BulletType {
-    PLAYER_NORMAL,  // 玩家普通子弹
-    ENEMY_NORMAL,   // 敌机普通子弹
-    PLAYER_PIERCE,  // 玩家穿透子弹
-    PLAYER_SCATTER  // 玩家散射子弹
+    PLAYER_NORMAL,  // 玩家1普通子弹
+    PLAYER_HEAL,  // 玩家2吸血子弹
+    PLAYER_SCATTER,  // 玩家3散射子弹
+    ENEMY_NORMAL,   // 敌机1普通子弹
+    ENEMY_ATTACK,   // 敌机2高伤子弹
+    ENEMY_SCATTER   // 敌机3散射子弹
 };
 class Bullet
 {
@@ -23,44 +25,39 @@ public:
     IMAGE bullet_img;//子弹图片
     BulletType b_type;//当前子弹类型
     int b_scatter_x_speed = 0;// 散射子弹的X轴偏移速度（默认0）
-    Bullet(int damage = 5, int w = 10, int h = 10, int speed = 20, int x = 0, int y = 0, BulletType type = BulletType::PLAYER_NORMAL)
+    Bullet(int damage = 5, int w = 10, int h = 10, int speed = 20, int x = 0, int y = 0, BulletType type= BulletType::PLAYER_NORMAL)
         : b_damage(damage), b_w(w), b_h(h), b_speed(speed), b_x(x), b_y(y), isDelete(false), b_type(type)
     {
         // 根据子弹类型加载对应图片+适配默认属性
         switch (type) 
         {
         case BulletType::PLAYER_NORMAL:
-            loadimage(&this->bullet_img, _T("./Asset/bullet/bullet_1.png"), w, h);
+            loadimage(&this->bullet_img, _T("./Asset/bullet/player_bullet/player_bullet_1.png"), w, h);
             break;
         case BulletType::ENEMY_NORMAL:
-            loadimage(&this->bullet_img, _T("./Asset/bullet/bullet_2.png"), w, h);
+            loadimage(&this->bullet_img, _T("./Asset/bullet/enemy_bullet/enemy_bullet_1.png"), w, h);
             break;
-        case BulletType::PLAYER_PIERCE:
-            loadimage(&this->bullet_img, _T("./Asset/bullet/bullet_7.png"), w, h);
-            // 穿透弹默认属性
-            this->b_damage = 8;
-            this->b_speed = -25;
-            this->b_w = 12;
-            this->b_h = 12;
+        case BulletType::PLAYER_HEAL:
+            loadimage(&this->bullet_img, _T("./Asset/bullet/player_bullet/player_bullet_8.png"), w, h);      
             break;
         case BulletType::PLAYER_SCATTER:
-            loadimage(&this->bullet_img, _T("./Asset/bullet/bullet_5.png"), w, h);
-            // 散射弹默认属性
-            this->b_damage = 4;
-            this->b_speed = -18;
-            this->b_w = 9;
-            this->b_h = 9;
+            loadimage(&this->bullet_img, _T("./Asset/bullet/player_bullet/player_bullet_4.png"), w, h);       
+            break;
+        case BulletType::ENEMY_ATTACK:
+            loadimage(&this->bullet_img, _T("./Asset/bullet/enemy_bullet/enemy_bullet_2.png"), w, h);
+            break;
+        case BulletType::ENEMY_SCATTER:
+            loadimage(&this->bullet_img, _T("./Asset/bullet/enemy_bullet/enemy_bullet_4.png"), w, h);
             break;
         }
+
         
         
-        loadimage(&this->bullet_img, _T("./Asset/bullet/bullet_5.png"), w, h);
+        //loadimage(&this->bullet_img, _T("./Asset/bullet/player_bullet/player_bullet_5.png"), w, h);
     }
     //设置散射子弹的X轴偏移方向（左/右）
-    void setScatterXSpeed(int x_speed) {
-        if (b_type == BulletType::PLAYER_SCATTER) {
-            b_scatter_x_speed = x_speed;
-        }
+    void setScatterXSpeed(int x_speed = 0) {
+        b_scatter_x_speed = x_speed;
     }
     ~Bullet() = default;
 

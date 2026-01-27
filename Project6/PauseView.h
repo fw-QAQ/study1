@@ -1,5 +1,4 @@
 ﻿#pragma once
-#pragma once
 #include "view.h"
 #include "ViewManager.h"
 
@@ -17,6 +16,6 @@ public:
 	void handleInput(ExMessage& msg);
 	void quit();
 
-	IMAGE endview, backmenu;
+	IMAGE endview, backmenu,continue_game,restart;
 
 };

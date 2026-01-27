@@ -17,8 +17,8 @@ extern ViewManager* viewManager;
 class GameViewInfo :public view
 {
 public:
-
-	IMAGE gameview, HP1, HP2, introduce1, introduce2, introduce3;
+	
+	IMAGE gameview_1,gameview_2,gameview_3,HP1, HP2;
 	static vector<EnemyPlane*>enemyPlane_list;//敌机数组
 	static int counter;//计时器负责刷新
 	static int score;//游戏得分
@@ -32,11 +32,11 @@ public:
 	//1.加载游戏界面的素材  
 	//2.初始化游戏界面数据 分数
 	GameViewInfo() {
-		loadimage(&gameview, _T("./Asset/backgroud/gameview.png"), 640, 960);
+		
+		loadimage(&gameview_1, _T("./Asset/background/GameView_1.png"), 640, 960);
+		loadimage(&gameview_2, _T("./Asset/background/GameView_2/png"), 640, 960);
+		loadimage(&gameview_3, _T("./Asset/background/GameView_3.png"), 640, 960);
 		loadimage(&HP1, _T("./Asset/HP/hp1.png"), 20, 320);
-		/*	loadimage(&introduce1, "../Asset/backgroud/introduce1.png", 300, 375);*/
-			/*loadimage(&introduce2, "../Asset/backgroud/introduce2.png", 300, 375);
-			loadimage(&introduce3, "../Asset/backgroud/introduce3.png", 300, 375);*/
 		loadimage(&HP2, _T("./Asset/HP/hp2.png"), 20, 320);
 	};
 	//释放掉敌人 玩家
@@ -54,14 +54,12 @@ public:
 	};
 
 
-	// 重写视图函数
 	void enter() override;
 	void update() override;
 	void draw() override;
 	void handleInput(ExMessage& msg) override;
 	void quit() override;
 
-	// 自定义逻辑
 	void CheckCollisions();  // 碰撞检测
 	void EnemyDie();         // 敌机死亡处理
 	void EnemyUpdate(vector<EnemyPlane*>& enemy_list);

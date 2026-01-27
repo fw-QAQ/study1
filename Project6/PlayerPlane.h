@@ -18,15 +18,13 @@ public:
 
     // 构造函数：初始化玩家战机
     //s: 移动速度   
-    PlayerPlane(int x = 221, int y = 826, int w = 50, int h = 35, int xspeed = 5, int yspeed = 5, int hp = 100) :
-        Plane(x, y, w, h, xspeed, yspeed, hp) {
-
-        loadimage(&player1, _T("./Asset/plane/player_plane_1.png"),w,h,1);
+    PlayerPlane(int x = 221, int y = 826, int w = 50, int h = 35, int xspeed = 5, int yspeed = 5, int hp = 100) {
+        p_x = x, p_y = y, p_w = w, p_h = h, p_xspeed = xspeed, p_yspeed = yspeed, p_hp = hp, p_max_hp = hp;
     }
     ~PlayerPlane() = default;
     // 飞机类型初始化
 
-    
+
     void UPDATE(int playerX = 0, int playerY = 0)override;
     void DRAW()override;
     void shoot()override;

@@ -1,6 +1,8 @@
 ﻿#define _CRT_SECURE_NO_WARNINGS
 #include "EndView.h"
 #include "view.h"
+#include "SetView.h"
+extern view* setView;
 /*
 负责人：毕天一
 功能描述:加载结算界面的图片
@@ -9,9 +11,9 @@
 */
 void EndView::enter()
 {
-    loadimage(&endview, "./Asset/backgroud/endview.png", 640, 960);
+    loadimage(&endview, "./Asset/background/endview.png", 640, 960);
     loadimage(&restart, "./Asset/button/restart.png", 180, 60);
-    loadimage(&backmenu, "./Asset/button/backmenu.png", 180, 60);
+    loadimage(&backmenu, "./Asset/button/back.png", 180, 60);
     //加载结算界面图片
 }
 /*
@@ -56,6 +58,14 @@ void EndView::handleInput(ExMessage& msg)
         if (msg.x > 120 && msg.y > 690 &&
             msg.x < 400 && msg.y < 750)
         {
+            if (setView->soundEffect_is_open)
+            {
+                //添加音效
+                mciSendString("open ./Asset/music/soundEffect/click_music02.mp3 alias click_sound", 0, 0, 0);
+                mciSendString("play click_sound", 0, 0, 0);
+                // 播放完毕后关闭并释放资源
+                mciSendString("close click_sound", 0, 0, 0);
+            }
             // 切换到游戏界面
             if (viewManager)
             {
@@ -66,12 +76,21 @@ void EndView::handleInput(ExMessage& msg)
         else if (msg.x > 340 && msg.y > 690 &&
             msg.x < 520 && msg.y < 690 + 60)
         {
+            if (setView->soundEffect_is_open)
+            {
+                //添加音效
+                mciSendString("open ./Asset/music/soundEffect/click_music02.mp3 type mpegvideo alias click_sound", 0, 0, 0);
+                mciSendString("play click_sound", 0, 0, 0);
+                // 播放完毕后关闭并释放资源
+                mciSendString("close click_sound", 0, 0, 0);
+            }
             // 切换到主菜单界面
             if (viewManager)
             {
                 viewManager->switch_to(ViewManager::ViewType::Menu);
             }
         }
+       
     }
 }
 
