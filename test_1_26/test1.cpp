@@ -37,3 +37,16 @@ int main()
 	}
 	return 0;
 }
+int missingNumber(int nums[], int n) {
+	int ret = 0;
+	for (int i = 0; i < n; i++)
+	{
+		ret ^= nums[i];
+	}
+	for (int j = 0; j <= n; j++)
+	{
+		ret ^= j;
+	}
+
+	return ret;
+}
