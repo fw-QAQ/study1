@@ -7,11 +7,14 @@ void game() {
 	char show[ROWS][COLS] = { 0 };
 	intial_board(board, show);//初始化棋盘，分别打印0和*
 	DisplayBoard(show);//显示棋盘
+	setmine(board);//布置雷
+	findmine(board,show);
 }
 
 void menu()//菜单函数
 {
 	int a = 0;
+	srand((unsigned int)time(NULL));
 	cout << endl;
 	printf("***** 扫   雷  游   戏*****\n");
 	printf("===========================\n");

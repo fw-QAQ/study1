@@ -36,9 +36,10 @@
               "RelativeDocumentMoniker": "\u626B\u96F7\\game.h",
               "ToolTip": "D:\\study\\code1\\\u626B\u96F7\\\u626B\u96F7\\game.h",
               "RelativeToolTip": "\u626B\u96F7\\game.h",
-              "ViewState": "AgIAAAEAAAAAAAAAAAAswAcAAAAQAAAAAAAAAA==",
+              "ViewState": "AgIAAAEAAAAAAAAAAAAswAwAAAAwAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-01-30T06:11:48.97Z"
+              "WhenOpened": "2026-01-30T06:11:48.97Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -46,9 +47,9 @@
               "Title": "game.cpp",
               "DocumentMoniker": "D:\\study\\code1\\\u626B\u96F7\\\u626B\u96F7\\game.cpp",
               "RelativeDocumentMoniker": "\u626B\u96F7\\game.cpp",
-              "ToolTip": "D:\\study\\code1\\\u626B\u96F7\\\u626B\u96F7\\game.cpp*",
-              "RelativeToolTip": "\u626B\u96F7\\game.cpp*",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAjAAAAAAAAAA==",
+              "ToolTip": "D:\\study\\code1\\\u626B\u96F7\\\u626B\u96F7\\game.cpp",
+              "RelativeToolTip": "\u626B\u96F7\\game.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAFgAAAACAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-01-30T06:10:35.748Z",
               "EditorCaption": ""
@@ -59,9 +60,9 @@
               "Title": "test.cpp",
               "DocumentMoniker": "D:\\study\\code1\\\u626B\u96F7\\\u626B\u96F7\\test.cpp",
               "RelativeDocumentMoniker": "\u626B\u96F7\\test.cpp",
-              "ToolTip": "D:\\study\\code1\\\u626B\u96F7\\\u626B\u96F7\\test.cpp*",
-              "RelativeToolTip": "\u626B\u96F7\\test.cpp*",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAApAAAAAAAAAA==",
+              "ToolTip": "D:\\study\\code1\\\u626B\u96F7\\\u626B\u96F7\\test.cpp",
+              "RelativeToolTip": "\u626B\u96F7\\test.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAWAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-01-30T06:10:22.21Z",
               "EditorCaption": ""
