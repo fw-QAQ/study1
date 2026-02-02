@@ -25,10 +25,6 @@
           "SelectedChildIndex": 2,
           "Children": [
             {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
-            },
-            {
               "$type": "Document",
               "DocumentIndex": 2,
               "Title": "game.h",
@@ -36,10 +32,14 @@
               "RelativeDocumentMoniker": "\u626B\u96F7\\game.h",
               "ToolTip": "D:\\study\\code1\\\u626B\u96F7\\\u626B\u96F7\\game.h",
               "RelativeToolTip": "\u626B\u96F7\\game.h",
-              "ViewState": "AgIAAAEAAAAAAAAAAAAswAwAAAAwAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAEAAAALAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
               "WhenOpened": "2026-01-30T06:11:48.97Z",
               "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
             },
             {
               "$type": "Document",
@@ -49,7 +49,7 @@
               "RelativeDocumentMoniker": "\u626B\u96F7\\game.cpp",
               "ToolTip": "D:\\study\\code1\\\u626B\u96F7\\\u626B\u96F7\\game.cpp",
               "RelativeToolTip": "\u626B\u96F7\\game.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAFgAAAACAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACIAAAAYAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-01-30T06:10:35.748Z",
               "EditorCaption": ""
@@ -62,7 +62,7 @@
               "RelativeDocumentMoniker": "\u626B\u96F7\\test.cpp",
               "ToolTip": "D:\\study\\code1\\\u626B\u96F7\\\u626B\u96F7\\test.cpp",
               "RelativeToolTip": "\u626B\u96F7\\test.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAWAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAVAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-01-30T06:10:22.21Z",
               "EditorCaption": ""

@@ -1,5 +1,6 @@
 #define _CRT_SECURE_NO_WARNINGS 1
 #include "game.h"
+
 int getmine(char board[ROWS][COLS], int x, int y)
 {
 	return (board[x - 1][y - 1] +
@@ -11,7 +12,44 @@ int getmine(char board[ROWS][COLS], int x, int y)
 		board[x + 1][y] +
 		board[x + 1][y - 1] - 8 * '0');
 }
+void choose_Difficulty()
+{
+	int a = 0;
+	do
+	{  
+		printf("***** 扫   雷  游   戏*****\n");
+		printf("===========================\n");
+		printf("******按 1 简单难度  ******\n");
+		printf("******按 2 困难难度  ******\n");
+		printf("******按 3 大师难度  ******\n");
+		printf("===========================\n");
+		printf("***************************\n");
+		printf("请选择你的难度：");
+		scanf("%d", &a);
+		if (a == 1)//游戏选择
+		{   
+			printf("你已选择普通难度\n");
+		}
+		else if (a == 2)
+		{
+			printf("你已选择困难难度\n");
+			break;
+		}
+		else if (a == 3)
+		{
+			printf("你已选择大师难度\n");
+			break;
+		}
+		else
+		{
+			printf("选择错误，请重新选择！\n");
+			continue;
+		}
+	} while ((a!=1)&&(a!=2)&&(a!=3));
 
+
+
+}
 void intial_board(char board[ROWS][COLS], char show[ROWS][COLS])
 {
 	for (int i = 0; i < ROWS; i++)
@@ -60,8 +98,11 @@ void findmine(char board[ROWS][COLS], char show[ROWS][COLS])
 	int x = 0;
 	int y = 0;
 	int win = 0;
+	double cpu_time_used = 0.0;
 	while (win < ROW * COL - mine_count)
 	{
+		clock_t start, end;
+		start = clock();
 		printf("请输入将要排查的点的横纵坐标：");
 		scanf("%d %d", &x, &y);
 		if ((x < 0 || x>9) || (y < 0 || y>9))
@@ -86,5 +127,8 @@ void findmine(char board[ROWS][COLS], char show[ROWS][COLS])
 			printf("该坐标已经被排查了，请重新输入\n");
 			printf("\n");
 		}
+		end = clock();
+		cpu_time_used += ((double)(end - start)) / CLOCKS_PER_SEC;
+		printf("你已用时%lfs\n", cpu_time_used);
 	}
 }

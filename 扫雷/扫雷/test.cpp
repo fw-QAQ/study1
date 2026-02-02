@@ -3,6 +3,7 @@
 using namespace std;
 
 void game() {
+	choose_Difficulty();
 	char board[ROWS][COLS] = { 0 };
 	char show[ROWS][COLS] = { 0 };
 	intial_board(board, show);//初始化棋盘，分别打印0和*
