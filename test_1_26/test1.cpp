@@ -1,52 +1,16 @@
 #define _CRT_SECURE_NO_WARNINGS 1
 #include<iostream>
 #include<string>
+#include<stdio.h>
 using namespace std;
-bool isprimer(int n)
-{
-	if (n == 2) 
-	{
-		return true;
-     }
-	else
-	{
-		for (int i = 2; i < n; i++)
-		{
-			if (n % i == 0)
-			{
-				return false;
-
-			}
-		}
-		return true;
-	}
-
-}
 int main() 
 {
-	int n;
-	cin >> n;
-	for (int i = 2; i <= n; i++)
+	int arr[10] = {0,1 ,2,3,4,5,6,7,8,9}
+	int* p = &arr[0];
+	for (int i = 0; i < 10; i++)
 	{
-		if (isprimer(i))
-		{
-			cout << i << " ";
-	     }
-
-
+		cout << *p << " ";
+		p++;
 	}
 	return 0;
-}
-int missingNumber(int nums[], int n) {
-	int ret = 0;
-	for (int i = 0; i < n; i++)
-	{
-		ret ^= nums[i];
-	}
-	for (int j = 0; j <= n; j++)
-	{
-		ret ^= j;
-	}
-
-	return ret;
 }
