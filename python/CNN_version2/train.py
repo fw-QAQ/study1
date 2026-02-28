@@ -4,9 +4,11 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 from torchvision import transforms
+from torch.utils.tensorboard import SummaryWriter
 
 from mydataset import ImageFolderDataset
 from model import ResNetLite_my
+
 
 #因为要保存表现最好的模型，以及保存最后一次训练结果
 # 所以就写了这个函数来保存模型检查点
@@ -60,7 +62,7 @@ def train_one_epoch(model, loader, optimizer, criterion, device, use_amp=True):
          #loss.backward(); 
          # optimizer.step()
          #这里注释掉的代码是我的原本的代码
-         #我这里使用了混合计算一部分计算用 float16，关键部分仍用 float32
+         #我这里使用了混合计算
          #然后我在网上查的资料告诉我混合精度可能不稳定，所以需要引入GradScaler来保持稳定性
 
 
@@ -123,6 +125,9 @@ def main():
     # 选择设备如果有gpu就用gpu否则用cpu
     device  = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
+    writer = SummaryWriter(log_dir="./runs/version")
+
+
     transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),#将PIL转换为tensor张量
@@ -159,23 +164,21 @@ def main():
     best_val_acc = 0.0#这里用来判断是不是当前最好的模型从而决定是否保存best.path
 
     for epoch in range(1, epochs + 1):
-        t0 = time.time()
         train_loss, train_acc = train_one_epoch(model, train_loader, optimizer, criterion, device, use_amp=True)
         val_loss, val_acc = validate(model, val_loader, criterion, device)
-
-        sec = time.time() - t0
-        print(f"[{epoch:03d}/{epochs}] "
-              f"train_loss={train_loss:.4f} train_acc={train_acc:.4f} | "
-              f"val_loss={val_loss:.4f} val_acc={val_acc:.4f} | "
-              f"time={sec:.1f}s")
-
         #每一轮都更新确保最后保存的就是最后一个模型
         save_ckpt(model, os.path.join(save_dir, "last.pth"))
         # 比较不同模型的正确率如果有更好的就保存
         if val_acc > best_val_acc:
             best_val_acc = val_acc
             save_ckpt(model, os.path.join(save_dir, "best.pth"))
-            print("最好的模型已经保存", best_val_acc)
+        writer.add_scalar("Loss/train", train_loss, epoch)
+        writer.add_scalar("Loss/val", val_loss, epoch)
+        writer.add_scalar("Acc/train", train_acc, epoch)
+        writer.add_scalar("Acc/val", val_acc, epoch)
+        writer.add_scalar("LR", optimizer.param_groups[0]["lr"], epoch)
+    
+    writer.close()
 
 
 
