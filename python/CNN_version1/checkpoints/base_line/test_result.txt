@@ -1,0 +1,2 @@
+ckpt=checkpoints\best.pth
+test_acc=0.849194729136164

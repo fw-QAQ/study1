@@ -1,0 +1,2 @@
+ckpt=checkpoints\version_VGG_Lite\best.pth
+test_acc=0.9026354319180088
