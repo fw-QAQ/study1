@@ -1,0 +1,6 @@
+print("My favorite sports are as follows:")
+print("\tfootball".upper())
+print("\ttable tennis".upper())
+print("\tbadminton".upper())
+print("\tswimming".upper())
+print("\trunning".upper())
