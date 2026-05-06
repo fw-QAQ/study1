@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="MALIMALI/MALIMALI.vcxproj" Id="ae2a3b44-cfa6-4726-b3b5-e22d8839acd3" />
+</Solution>

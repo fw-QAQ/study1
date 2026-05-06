@@ -1,0 +1,22 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "x64\\Debug\\pointer.obj",
+            "outputs": [
+                "x64\\Debug\\pointer.h_8760B2D494BC9706.ifc.dt.module.json",
+                "x64\\Debug\\pointer.h_8760B2D494BC9706.ifc.dt.d.json",
+                "x64\\Debug\\pointer.h.ifc"
+            ],
+            "provides": [
+                {
+                    "logical-name": "C:\\Users\\扬\\source\\repos\\MALIMALI\\MALIMALI\\pointer.h",
+                    "source-path": "c:\\users\\扬\\source\\repos\\malimali\\malimali\\pointer.h",
+                    "lookup-method": "absolute"
+                }
+            ],
+            "requires": []
+        }
+    ]
+}

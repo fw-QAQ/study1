@@ -1,0 +1,22 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "x64\\Debug\\pointer.h.obj",
+            "outputs": [
+                "C:\\Users\\ciallo\\Downloads\\MALIMALI (1)\\MALIMALI\\x64\\Debug\\vc145.pdb",
+                "x64\\Debug\\",
+                "C:\\Users\\ciallo\\Downloads\\MALIMALI (1)\\MALIMALI\\x64\\Debug\\pointer.h.ifc"
+            ],
+            "provides": [
+                {
+                    "logical-name": "pointer.h",
+                    "source-path": "c:\\users\\ciallo\\downloads\\malimali (1)\\malimali\\pointer.h",
+                    "lookup-method": "absolute"
+                }
+            ],
+            "requires": []
+        }
+    ]
+}
