@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!-- <script src="./demo02.js"></script> -->
+     <script>
+        //    var name = "bitianyi";
+        //    console.long(name)
+        //    let age = 30;
+        //    console.log(age)
+        //    let a = "哈哈哈"
+        //    a = '哈哈"JS"'
+        // let a ="哈哈哈"
+        // alert(a.length)
+        let day = prompt("请输入今天是星期几：")
+        day = parseInt(day)
+        class People{
+            constructor(name,height,weight){
+                this.name = name
+                this.height = height
+                this.weight = weight
+            }
+            say(){
+                console.log(this.name + "正在说")
+            }
+
+            static other = "other"
+        }
+        let xiaoming = new People("小明",175,75)
+        xiaoming.say()
+     </script>
+</body>
+</html>   

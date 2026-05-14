@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="box1">box1</div>
+    <div class="box2">box2</div>
+    <h3><span><input type="text" onkeyup="myOnKeyUp()"></span></h3>
+</body>
+<script>
+    // console.log(document.querySelector('.box1'))
+    // console.log(document.querySelector('h3').querySelector('span').querySelector('input'))
+    // let button = document.querySelector('input')
+    // button.onclick = function(){
+    //     alert("hello")
+    // }
+    let input = document.querySelector('input')
+    input.onkeydown = function(){
+        alert("键盘正在按下");
+        let a = event.keyCode;
+        let b = String.fromCharCode(a)
+        alert(b)
+    }
+    function myOnKeyUp(){
+        console.log("按键被抬起")
+    }
+</script> 
+</html>
