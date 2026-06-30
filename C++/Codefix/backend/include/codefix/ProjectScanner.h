@@ -11,6 +11,9 @@ namespace codefix {
 // 专注于高风险的命令执行逻辑。
 class ProjectScanner {
 public:
+    // scan 负责读取一个源码目录的“工程画像”：构建系统、源码/头文件数量、
+    // main 函数和测试目录等。它不做构建，是为了让扫描阶段保持轻量、无副作用，
+    // 后续 Web 上传后也能先快速展示项目摘要。
     ProjectScan scan(const std::filesystem::path& source_dir) const;
 };
 

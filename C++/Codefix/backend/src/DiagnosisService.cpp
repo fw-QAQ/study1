@@ -6,6 +6,8 @@ namespace codefix {
 
 namespace {
 
+// notify 是进度回调的小封装。
+// 这样 run 的主流程可以保持“先做什么、再做什么”的线性阅读体验，同时允许调用方不传回调。
 void notify(const DiagnosisService::ProgressCallback& callback,
             int current,
             int total,
@@ -17,6 +19,8 @@ void notify(const DiagnosisService::ProgressCallback& callback,
 
 } // namespace
 
+// run 只负责编排，不把具体扫描、构建、解析规则写在这里。
+// 这种设计让每个子模块都可以单独测试和替换，也让服务层成为未来 HTTP API 的稳定业务入口。
 DiagnosisRunResult DiagnosisService::run(const std::filesystem::path& source_dir,
                                           const std::filesystem::path& project_workspace,
                                           ProgressCallback on_progress) const {

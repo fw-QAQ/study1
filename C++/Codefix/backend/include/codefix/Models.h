@@ -19,6 +19,13 @@ struct ProjectScan {
     bool has_makefile = false;
     bool has_main = false;
     bool has_tests = false;
+    // 下面这些列表让扫描结果可追溯：报告和前端不只看到数量，还能展示具体文件。
+    // 保留相对路径，是为了避免把不同机器上的绝对路径暴露到 API 或 Markdown 报告里。
+    std::vector<std::string> build_files;
+    std::vector<std::string> source_paths;
+    std::vector<std::string> header_paths;
+    std::vector<std::string> main_files;
+    std::vector<std::string> test_dirs;
 };
 
 // BuildResult 同时保留退出码和日志路径。
@@ -28,8 +35,14 @@ struct ProjectScan {
 struct BuildResult {
     std::string configure_log_path;
     std::string build_log_path;
+    std::string configure_command;
+    std::string build_command;
+    std::string builder = "unknown";
     int configure_exit_code = -1;
     int build_exit_code = -1;
+    int timeout_seconds = 60;
+    bool configure_timed_out = false;
+    bool build_timed_out = false;
     bool success = false;
 };
 

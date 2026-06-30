@@ -28,8 +28,13 @@ struct DiagnosisRunResult {
 
 class DiagnosisService {
 public:
+    // ProgressCallback 用来把长任务阶段通知给 CLI 或未来的 HTTP/WebSocket 层。
+    // 诊断服务本身不直接打印日志，是为了保持业务层可复用。
     using ProgressCallback = std::function<void(int, int, const std::string&)>;
 
+    // run 是当前后端最核心的编排函数：scan -> build -> parse -> context -> diagnose -> report。
+    // 设计成一个服务入口，是为了让 CLI、未来 Web API 和后台任务复用同一条诊断链路，
+    // 避免每个入口都手写一遍流程导致行为不一致。
     DiagnosisRunResult run(const std::filesystem::path& source_dir,
                            const std::filesystem::path& project_workspace,
                            ProgressCallback on_progress = {}) const;

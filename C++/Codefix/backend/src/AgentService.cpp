@@ -2,6 +2,8 @@
 
 namespace codefix {
 
+// diagnose 根据错误类型生成可读解释、影响范围、修复建议和验证建议。
+// 当前函数刻意保持规则化，是为了先保证离线可运行；后续接入模型时也可以保留它作为兜底。
 Diagnosis AgentService::diagnose(const ProjectScan&, const BuildError& error, const CodeContext&) const {
     Diagnosis diagnosis;
 
