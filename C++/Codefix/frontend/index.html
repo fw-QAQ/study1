@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeFix-Agent 工作台</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" v-cloak>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">CodeFix-Agent</p>
+        <h1>C/C++ 构建诊断工作台</h1>
+      </div>
+      <div class="status-strip">
+        <span class="status-pill">{{ currentStage }}</span>
+        <span class="mode-pill">API: {{ backendMode }}</span>
+        <span class="status-pill" :class="backendStatusClass">{{ backendStatusText }}</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel project-panel">
+        <div class="panel-header">
+          <div>
+            <h2>项目导入</h2>
+            <p>前端只收集输入，真正的导入和构建由后端处理。</p>
+          </div>
+          <button class="secondary-button" type="button" @click="resetWorkbench">重置</button>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            后端模式
+            <select v-model="backendMode">
+              <option value="mock">mock</option>
+              <option value="api">api</option>
+            </select>
+          </label>
+          <label>
+            API 地址
+            <input v-model="apiBase" type="text" placeholder="http://127.0.0.1:8765/api">
+          </label>
+          <label>
+            项目名称
+            <input v-model="projectForm.name" type="text" placeholder="sample_project">
+          </label>
+          <label>
+            虚拟机项目路径
+            <input v-model="projectForm.sourcePath" type="text" placeholder="/home/zhilin/projects/codefix-agent/sample_project">
+          </label>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="secondary-button" @click="checkBackendHealth" :disabled="loading">检查连接</button>
+          <button type="button" @click="importProject" :disabled="loading">导入项目</button>
+          <button type="button" @click="scanProject" :disabled="!project || loading">扫描项目</button>
+          <button type="button" @click="runDiagnosis" :disabled="!project || loading">运行诊断</button>
+          <button type="button" @click="runTestFlow" :disabled="!project || loading">生成并运行测试</button>
+        </div>
+
+        <div v-if="errorMessage" class="alert error">{{ errorMessage }}</div>
+        <div v-if="loading" class="alert info">正在执行：{{ activeAction }}</div>
+
+        <div v-if="backendHealth" class="summary-grid backend-evidence">
+          <div>
+            <span>后端服务</span>
+            <strong>{{ backendHealth.service || '-' }}</strong>
+          </div>
+          <div>
+            <span>CLI 可用</span>
+            <strong>{{ yesNo(backendHealth.codefix_bin_exists) }}</strong>
+          </div>
+          <div>
+            <span>workspace_root</span>
+            <strong>{{ backendHealth.workspace_root || '-' }}</strong>
+          </div>
+          <div>
+            <span>codefix_bin</span>
+            <strong>{{ backendHealth.codefix_bin || '-' }}</strong>
+          </div>
+        </div>
+
+        <div v-if="project" class="summary-grid">
+          <div>
+            <span>项目 ID</span>
+            <strong>{{ project.id }}</strong>
+          </div>
+          <div>
+            <span>项目名称</span>
+            <strong>{{ project.name }}</strong>
+          </div>
+          <div>
+            <span>源码目录</span>
+            <strong>{{ project.sourcePath }}</strong>
+          </div>
+          <div>
+            <span>工作目录</span>
+            <strong>{{ project.workspace }}</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>项目扫描</h2>
+            <p>展示 ProjectScanner 输出的结构化结果。</p>
+          </div>
+          <span v-if="scan" class="status-pill good">已扫描</span>
+        </div>
+
+        <div v-if="scan" class="two-column">
+          <div class="metric-grid">
+            <article class="metric-card">
+              <span>工程类型</span>
+              <strong>{{ scan.project_type }}</strong>
+            </article>
+            <article class="metric-card">
+              <span>源码文件</span>
+              <strong>{{ scan.source_files }}</strong>
+            </article>
+            <article class="metric-card">
+              <span>头文件</span>
+              <strong>{{ scan.header_files }}</strong>
+            </article>
+            <article class="metric-card">
+              <span>测试目录</span>
+              <strong>{{ yesNo(scan.has_tests) }}</strong>
+            </article>
+          </div>
+
+          <div class="list-block">
+            <h3>关键文件</h3>
+            <p><b>CMake:</b> {{ yesNo(scan.has_cmake) }}</p>
+            <p><b>Main:</b> {{ yesNo(scan.has_main) }}</p>
+            <p><b>source_paths:</b></p>
+            <ul>
+              <li v-for="path in scan.source_paths" :key="path">{{ path }}</li>
+            </ul>
+          </div>
+        </div>
+        <p v-else class="empty-state">导入项目后点击“扫描项目”。</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>构建诊断</h2>
+            <p>展示构建结果、错误数量和报告路径。</p>
+          </div>
+          <span v-if="build" class="status-pill" :class="build.success ? 'good' : 'bad'">
+            {{ build.success ? '构建成功' : '构建失败' }}
+          </span>
+        </div>
+
+        <div v-if="build" class="two-column">
+          <div class="list-block">
+            <h3>构建摘要</h3>
+            <p><b>builder:</b> {{ build.builder }}</p>
+            <p><b>configure_exit_code:</b> {{ build.configure_exit_code }}</p>
+            <p><b>build_exit_code:</b> {{ build.build_exit_code }}</p>
+            <p><b>parsed_errors:</b> {{ errors.length }}</p>
+            <p><b>report:</b> {{ reportPath }}</p>
+          </div>
+
+          <div class="log-box">
+            <h3>执行进度</h3>
+            <pre>{{ progressLog.join('\n') }}</pre>
+          </div>
+        </div>
+        <p v-else class="empty-state">点击“运行诊断”后展示构建结果。</p>
+      </section>
+
+      <section class="panel diagnosis-panel">
+        <div class="panel-header">
+          <div>
+            <h2>错误诊断</h2>
+            <p>左侧选错误，右侧查看源码上下文和修复建议。</p>
+          </div>
+          <span v-if="selectedDiagnosis" class="status-pill">{{ selectedDiagnosis.confidence }}</span>
+        </div>
+
+        <div v-if="errors.length" class="diagnosis-grid">
+          <div class="error-list">
+            <button
+              v-for="(error, index) in errors"
+              :key="index"
+              type="button"
+              :class="{ active: selectedErrorIndex === index }"
+              @click="selectedErrorIndex = index">
+              <b>{{ error.error_type }}</b>
+              <span>{{ shortPath(error.file) }}:{{ error.line }}</span>
+              <small>{{ error.message }}</small>
+            </button>
+          </div>
+
+          <div class="code-card">
+            <h3>源码上下文</h3>
+            <pre><code>{{ selectedContext ? selectedContext.content : '暂无上下文' }}</code></pre>
+          </div>
+
+          <div class="suggestion-card" v-if="selectedDiagnosis">
+            <h3>诊断建议</h3>
+            <dl>
+              <dt>原因</dt>
+              <dd>{{ selectedDiagnosis.error_reason }}</dd>
+              <dt>影响</dt>
+              <dd>{{ selectedDiagnosis.impact }}</dd>
+              <dt>修复建议</dt>
+              <dd>{{ selectedDiagnosis.fix_suggestion }}</dd>
+              <dt>建议代码</dt>
+              <dd><code>{{ selectedDiagnosis.suggested_code }}</code></dd>
+              <dt>测试建议</dt>
+              <dd>{{ selectedDiagnosis.test_suggestion }}</dd>
+            </dl>
+          </div>
+        </div>
+        <p v-else class="empty-state">运行诊断后，这里会显示错误列表和诊断建议。</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>测试生成与执行</h2>
+            <p>展示 TestGenerator 和 TestRunner 的结果。</p>
+          </div>
+          <span v-if="testRun" class="status-pill" :class="testRun.success ? 'good' : 'bad'">
+            {{ testRun.success ? '测试通过' : '测试失败' }}
+          </span>
+        </div>
+
+        <div v-if="testGeneration || testRun" class="two-column">
+          <div class="list-block">
+            <h3>生成结果</h3>
+            <p><b>success:</b> {{ testGeneration ? yesNo(testGeneration.success) : '-' }}</p>
+            <p><b>message:</b> {{ testGeneration ? testGeneration.message : '-' }}</p>
+            <p><b>functions:</b></p>
+            <ul>
+              <li v-for="name in generatedFunctions" :key="name">{{ name }}</li>
+            </ul>
+          </div>
+
+          <div class="list-block">
+            <h3>执行结果</h3>
+            <p><b>success:</b> {{ testRun ? yesNo(testRun.success) : '-' }}</p>
+            <p><b>total_tests:</b> {{ testRun ? testRun.total_tests : '-' }}</p>
+            <p><b>passed_tests:</b> {{ testRun ? testRun.passed_tests : '-' }}</p>
+            <p><b>failed_tests:</b> {{ testRun ? testRun.failed_tests : '-' }}</p>
+            <p><b>ctest_log:</b> {{ testRun ? testRun.ctest_log_path : '-' }}</p>
+          </div>
+        </div>
+        <p v-else class="empty-state">点击“生成并运行测试”后展示测试结果。</p>
+      </section>
+
+      <section class="panel evidence-panel">
+        <div class="panel-header">
+          <div>
+            <h2>演示证据</h2>
+            <p>集中展示后端、workspace、日志、报告和测试产物路径。</p>
+          </div>
+          <span v-if="evidenceItems.length" class="status-pill good">{{ evidenceItems.length }} 项</span>
+        </div>
+
+        <div v-if="evidenceItems.length" class="evidence-grid">
+          <article class="evidence-card" v-for="item in evidenceItems" :key="item.stage + item.name + item.value">
+            <div class="evidence-card-header">
+              <span>{{ item.stage }}</span>
+              <strong :class="item.tone">{{ item.status }}</strong>
+            </div>
+            <h3>{{ item.name }}</h3>
+            <code>{{ item.value }}</code>
+          </article>
+        </div>
+        <p v-else class="empty-state">先点击“检查连接”，随后导入、诊断和测试会逐步补齐这里的证据。</p>
+      </section>
+
+      <section class="panel report-panel">
+        <div class="panel-header">
+          <div>
+            <h2>报告预览</h2>
+            <p>第一版先用纯文本预览 Markdown 报告。</p>
+          </div>
+          <button type="button" class="secondary-button" @click="loadReport" :disabled="!project || loading">刷新报告</button>
+        </div>
+        <pre v-if="reportMarkdown" class="report-viewer">{{ reportMarkdown }}</pre>
+        <p v-else class="empty-state">运行诊断后，这里会展示 diagnosis.md 内容。</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="./vendor/vue.global.js"></script>
+  <script src="./mock-data.js"></script>
+  <script src="./api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
