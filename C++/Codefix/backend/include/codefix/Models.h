@@ -81,4 +81,35 @@ struct Diagnosis {
     std::string confidence = "medium";
 };
 
+// TestGenerationResult 记录一次自动生成测试工程的结果。
+// 第十阶段把“生成测试”和“运行测试”拆开，是为了让报告和前端以后能分别说明：
+// 是没有找到可测试函数、测试工程生成失败，还是测试工程生成后执行失败。
+struct TestGenerationResult {
+    std::string test_project_dir;
+    std::string test_source_path;
+    std::string cmake_lists_path;
+    std::vector<std::string> generated_functions;
+    std::string message;
+    bool success = false;
+};
+
+// TestRunResult 保存测试工程的配置、编译和 CTest 执行证据。
+// 它延续 BuildResult 的设计，把命令、退出码、日志路径和解析后的测试数量都保存下来，
+// 这样第十阶段不仅能知道“测没测过”，还能复盘测试到底在哪一步失败。
+struct TestRunResult {
+    std::string configure_log_path;
+    std::string build_log_path;
+    std::string ctest_log_path;
+    std::string configure_command;
+    std::string build_command;
+    std::string ctest_command;
+    int configure_exit_code = -1;
+    int build_exit_code = -1;
+    int ctest_exit_code = -1;
+    int total_tests = 0;
+    int passed_tests = 0;
+    int failed_tests = 0;
+    bool success = false;
+};
+
 } // namespace codefix

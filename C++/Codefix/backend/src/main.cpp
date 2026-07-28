@@ -4,9 +4,16 @@
 #include "codefix/FileManager.h"
 #include "codefix/LogParser.h"
 #include "codefix/ProjectScanner.h"
+#include "codefix/AgentService.h"
+#include "codefix/ReportGenerator.h"
+#include "codefix/TestGenerator.h"
+#include "codefix/TestRunner.h"
+#include "codefix/Version.h"
 
 #include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -21,6 +28,11 @@ void print_usage(const char* program) {
               << "  " << program << " build <source_dir> <project_workspace>\n"
               << "  " << program << " parse-log <log_path>\n"
               << "  " << program << " context <source_dir> <file> <line> [radius]\n"
+              << "  " << program << " diagnose-error <error_type> [message]\n"
+              << "  " << program << " report-demo <project_workspace>\n"
+              << "  " << program << " generate-tests <source_dir> <project_workspace>\n"
+              << "  " << program << " run-tests <test_project_dir> <project_workspace>\n"
+              << "  " << program << " test-flow <source_dir> <project_workspace>\n"
               << "  " << program << " workspace <project_id> [workspace_root]\n"
               << "  " << program << " import-source <project_id> <source_dir> [workspace_root]\n"
               << "  " << program << " path-check <relative_path>\n"
@@ -31,6 +43,11 @@ void print_usage(const char* program) {
               << "  " << program << " build sample_project workspace/projects/sample_001\n"
               << "  " << program << " parse-log workspace/projects/sample_001/logs/cmake-build.log\n"
               << "  " << program << " context sample_project src/main.cpp 9 2\n"
+              << "  " << program << " diagnose-error syntax_error \"expected ';' before 'return'\"\n"
+              << "  " << program << " report-demo workspace/projects/report_demo\n"
+              << "  " << program << " generate-tests sample_project_ok workspace/projects/test_001\n"
+              << "  " << program << " run-tests workspace/projects/test_001/generated-tests workspace/projects/test_001\n"
+              << "  " << program << " test-flow sample_project_ok workspace/projects/test_001\n"
               << "  " << program << " workspace sample_001 workspace/projects\n"
               << "  " << program << " import-source sample_001 sample_project workspace/projects\n"
               << "  " << program << " path-check src/main.cpp\n"
@@ -96,6 +113,110 @@ void print_context_result(const codefix::CodeContext& context) {
     }
 }
 
+// print_diagnosis_result 用稳定键值格式输出 AgentService 的诊断结果。
+// 这个入口用于第 8 阶段验证规则诊断，不依赖真实构建日志或报告生成。
+void print_diagnosis_result(const codefix::Diagnosis& diagnosis) {
+    std::cout << "reason=" << diagnosis.error_reason << '\n';
+    std::cout << "impact=" << diagnosis.impact << '\n';
+    std::cout << "fix_suggestion=" << diagnosis.fix_suggestion << '\n';
+    std::cout << "suggested_code=" << diagnosis.suggested_code << '\n';
+    std::cout << "test_suggestion=" << diagnosis.test_suggestion << '\n';
+    std::cout << "confidence=" << diagnosis.confidence << '\n';
+}
+
+// print_test_generation_result 用稳定文本格式输出 TestGenerator 结果。
+// 这样第十阶段可以单独验证“测试是否生成”，而不用同时依赖 CMake 编译和 CTest 执行。
+void print_test_generation_result(const codefix::TestGenerationResult& generation) {
+    std::cout << "test_generation_success=" << (generation.success ? "true" : "false") << '\n';
+    std::cout << "test_project_dir=" << generation.test_project_dir << '\n';
+    std::cout << "test_source=" << generation.test_source_path << '\n';
+    std::cout << "test_cmake=" << generation.cmake_lists_path << '\n';
+    std::cout << "test_message=" << generation.message << '\n';
+    std::cout << "generated_function_count=" << generation.generated_functions.size() << '\n';
+    for (std::size_t i = 0; i < generation.generated_functions.size(); ++i) {
+        std::cout << "generated_function." << i << '=' << generation.generated_functions[i] << '\n';
+    }
+}
+
+// print_test_run_result 用稳定文本格式输出 TestRunner 结果。
+// 它保留 configure/build/ctest 三段证据，方便区分是测试工程生成问题、编译问题还是断言失败。
+void print_test_run_result(const codefix::TestRunResult& run) {
+    std::cout << "test_success=" << (run.success ? "true" : "false") << '\n';
+    std::cout << "test_configure_exit_code=" << run.configure_exit_code << '\n';
+    std::cout << "test_build_exit_code=" << run.build_exit_code << '\n';
+    std::cout << "ctest_exit_code=" << run.ctest_exit_code << '\n';
+    std::cout << "total_tests=" << run.total_tests << '\n';
+    std::cout << "passed_tests=" << run.passed_tests << '\n';
+    std::cout << "failed_tests=" << run.failed_tests << '\n';
+    std::cout << "test_configure_log=" << run.configure_log_path << '\n';
+    std::cout << "test_build_log=" << run.build_log_path << '\n';
+    std::cout << "ctest_log=" << run.ctest_log_path << '\n';
+}
+
+// file_contains_text 是 report-demo 的轻量自检工具。
+// 报告生成后立即检查关键章节，可以让 CTest 覆盖 ReportGenerator 的模板结构。
+bool file_contains_text(const std::filesystem::path& path, const std::string& needle) {
+    std::ifstream input(path);
+    if (!input) {
+        return false;
+    }
+    std::ostringstream buffer;
+    buffer << input.rdbuf();
+    return buffer.str().find(needle) != std::string::npos;
+}
+
+// make_demo_report 只为 ReportGenerator 生成一份固定样例报告。
+// 它不执行构建，目的是让第 9 阶段可以独立验证报告模板和章节结构。
+std::filesystem::path make_demo_report(const std::filesystem::path& project_workspace) {
+    codefix::ProjectScan scan;
+    scan.project_type = "cmake";
+    scan.source_files = 1;
+    scan.header_files = 1;
+    scan.has_cmake = true;
+    scan.has_main = true;
+    scan.build_files = {"CMakeLists.txt"};
+    scan.source_paths = {"src/main.cpp"};
+    scan.header_paths = {"include/calculator.h"};
+    scan.main_files = {"src/main.cpp"};
+
+    codefix::BuildResult build;
+    build.builder = "cmake";
+    build.timeout_seconds = 60;
+    build.configure_command = "'cmake' '-S' 'source' '-B' 'build'";
+    build.build_command = "'cmake' '--build' 'build'";
+    build.configure_exit_code = 0;
+    build.build_exit_code = 2;
+    build.success = false;
+    build.configure_log_path = (project_workspace / "logs" / "cmake-configure.log").string();
+    build.build_log_path = (project_workspace / "logs" / "cmake-build.log").string();
+
+    codefix::BuildError error;
+    error.file = "src/main.cpp";
+    error.line = 9;
+    error.column = 54;
+    error.level = "error";
+    error.error_type = "syntax_error";
+    error.message = "expected ';' before 'return'";
+    error.raw_snippet = "src/main.cpp:9:54: error: expected ';' before 'return'";
+
+    codefix::CodeContext context;
+    context.file = "src/main.cpp";
+    context.start_line = 8;
+    context.end_line = 10;
+    context.content = "   8 | // demo\n   9 | std::cout << value\n  10 | return 0;\n";
+
+    codefix::Diagnosis diagnosis;
+    diagnosis.error_reason = "The compiler found invalid C/C++ syntax near the reported line.";
+    diagnosis.impact = "The translation unit cannot be compiled, so the build stops before linking.";
+    diagnosis.fix_suggestion = "Check the previous and current line for missing semicolons.";
+    diagnosis.suggested_code = "Add ';' at the end of the statement.";
+    diagnosis.test_suggestion = "Rebuild after the fix.";
+    diagnosis.confidence = "high";
+
+    const codefix::ReportGenerator report_generator;
+    return report_generator.generate(project_workspace, scan, build, {error}, {context}, {diagnosis});
+}
+
 } // namespace
 
 // main 是当前 MVP 的命令行入口。
@@ -104,7 +225,8 @@ int main(int argc, char** argv) {
     // health 是服务层的最小冒烟入口。后续接入 HTTP 框架时，可以把相同
     // 信息暴露为 GET /health，而无需依赖诊断任务或外部 C++ 项目。
     if (argc == 2 && std::string(argv[1]) == "health") {
-        std::cout << "{\"status\":\"ok\",\"service\":\"codefix_mvp\",\"version\":\"0.7.0\"}\n";
+        std::cout << "{\"status\":\"ok\",\"service\":\"codefix_mvp\",\"version\":\""
+                  << codefix::kVersion << "\"}\n";
         return 0;
     }
 
@@ -185,6 +307,77 @@ int main(int argc, char** argv) {
         const auto context = context_reader.read(source_dir, error, radius);
         print_context_result(context);
         return context.content.empty() ? 1 : 0;
+    }
+
+    // diagnose-error 命令只运行 AgentService。
+    // 它让第 8 阶段可以独立验证本地规则诊断，未来接入 AI Adapter 时也能保留同一输出契约。
+    if ((argc == 3 || argc == 4) && std::string(argv[1]) == "diagnose-error") {
+        codefix::BuildError error;
+        error.error_type = argv[2];
+        error.message = argc == 4 ? argv[3] : argv[2];
+
+        codefix::ProjectScan scan;
+        scan.has_cmake = true;
+        scan.project_type = "cmake";
+
+        const codefix::AgentService agent_service;
+        const auto diagnosis = agent_service.diagnose(scan, error, {});
+        print_diagnosis_result(diagnosis);
+        return diagnosis.confidence == "low" ? 1 : 0;
+    }
+
+    // report-demo 命令只运行 ReportGenerator。
+    // 它用固定数据生成报告并检查关键章节，保证报告模板改动可以被 CTest 捕获。
+    if (argc == 3 && std::string(argv[1]) == "report-demo") {
+        const std::filesystem::path project_workspace = std::filesystem::absolute(argv[2]);
+        const auto report_path = make_demo_report(project_workspace);
+        const bool ok = file_contains_text(report_path, "## Task Summary") &&
+                        file_contains_text(report_path, "## Build Evidence") &&
+                        file_contains_text(report_path, "## Error Index") &&
+                        file_contains_text(report_path, "## Recommended Next Steps");
+        std::cout << "report=" << report_path.string() << '\n';
+        std::cout << "report_sections=" << (ok ? "ok" : "missing") << '\n';
+        return ok ? 0 : 1;
+    }
+
+    // generate-tests 命令只运行 TestGenerator。
+    // 它把测试工程生成从测试执行中拆出来，便于第十阶段单独观察函数识别、测试源码和 CMakeLists 生成是否正确。
+    if (argc == 4 && std::string(argv[1]) == "generate-tests") {
+        const std::filesystem::path source_dir = std::filesystem::absolute(argv[2]);
+        const std::filesystem::path project_workspace = std::filesystem::absolute(argv[3]);
+        const codefix::TestGenerator test_generator;
+        const auto generation = test_generator.generate(source_dir, project_workspace);
+        print_test_generation_result(generation);
+        return generation.success ? 0 : 1;
+    }
+
+    // run-tests 命令只运行 TestRunner。
+    // 这个入口让已有测试工程可以重复执行，后续前端也能把“重新运行测试”做成独立动作。
+    if (argc == 4 && std::string(argv[1]) == "run-tests") {
+        const std::filesystem::path test_project_dir = std::filesystem::absolute(argv[2]);
+        const std::filesystem::path project_workspace = std::filesystem::absolute(argv[3]);
+        const codefix::TestRunner test_runner;
+        const auto run = test_runner.run(test_project_dir, project_workspace);
+        print_test_run_result(run);
+        return run.success ? 0 : 1;
+    }
+
+    // test-flow 命令串联 TestGenerator 和 TestRunner。
+    // 它是第十阶段的最小端到端闭环：从源码生成测试，再编译运行测试，并输出 CTest 解析结果。
+    if (argc == 4 && std::string(argv[1]) == "test-flow") {
+        const std::filesystem::path source_dir = std::filesystem::absolute(argv[2]);
+        const std::filesystem::path project_workspace = std::filesystem::absolute(argv[3]);
+        const codefix::TestGenerator test_generator;
+        const auto generation = test_generator.generate(source_dir, project_workspace);
+        print_test_generation_result(generation);
+        if (!generation.success) {
+            return 1;
+        }
+
+        const codefix::TestRunner test_runner;
+        const auto run = test_runner.run(generation.test_project_dir, project_workspace);
+        print_test_run_result(run);
+        return run.success ? 0 : 1;
     }
 
     // workspace 命令验证 FileManager 的目录约定。
