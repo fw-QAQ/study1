@@ -28,7 +28,7 @@
           progressLog: [],
           testGeneration: null,
           testRun: null,
-          reportPath: '',
+          reportUrl: '',
           reportMarkdown: ''
         };
       },
@@ -119,13 +119,13 @@
             });
           }
 
-          if (this.reportPath) {
+          if (this.reportUrl) {
             items.push({
               stage: '报告',
               name: 'diagnosis.md',
               status: this.reportMarkdown ? '已读取' : '已生成',
               tone: 'good',
-              value: this.reportPath
+              value: this.reportUrl
             });
           }
 
@@ -214,7 +214,7 @@
             this.testGeneration = null;
             this.testRun = null;
             this.reportMarkdown = '';
-            this.reportPath = '';
+            this.reportUrl = '';
           });
         },
 
@@ -231,7 +231,7 @@
         },
 
         // runDiagnosis 调用完整诊断 API。
-        // 它一次性接收构建、错误、上下文、诊断和报告路径，前端负责把这些证据组织到不同区域展示。
+        // 它一次性接收构建、错误、上下文、诊断和报告 URL，前端负责把这些证据组织到不同区域展示。
         async runDiagnosis() {
           if (!this.project) {
             return;
@@ -243,7 +243,7 @@
             this.errors = result.errors || [];
             this.contexts = result.contexts || [];
             this.diagnoses = result.diagnoses || [];
-            this.reportPath = result.report_path || '';
+            this.reportUrl = result.report_url || '';
             this.selectedErrorIndex = 0;
             this.currentStage = this.build && this.build.success ? '构建成功' : '诊断完成';
             await this.loadReport();
@@ -295,7 +295,7 @@
           this.progressLog = [];
           this.testGeneration = null;
           this.testRun = null;
-          this.reportPath = '';
+          this.reportUrl = '';
           this.reportMarkdown = '';
         },
 

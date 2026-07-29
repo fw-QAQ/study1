@@ -116,7 +116,7 @@
   }
 
   // runDiagnosis 对应完整诊断闭环。
-  // 它返回构建结果、错误、上下文、诊断和报告路径，页面只负责展示这些结构化证据。
+  // 它返回构建结果、错误、上下文、诊断和报告 URL，页面只负责展示这些结构化证据。
   async function runDiagnosis(projectId, options = 'mock') {
     const config = normalizeOptions(options);
     if (config.mode === 'mock') {

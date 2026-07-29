@@ -82,7 +82,7 @@ window.CodeFixMock = {
         confidence: 'high'
       }
     ],
-    report_path: '/home/zhilin/projects/codefix-agent/workspace/projects/sample_001/reports/diagnosis.md'
+    report_url: '/api/projects/sample_001/report/markdown'
   },
 
   testFlow: {
@@ -113,7 +113,7 @@ window.CodeFixMock = {
     '',
     '## Task Summary',
     '',
-    '- report_version: 0.10.0',
+    '- report_version: 0.18.0',
     '- build_success: false',
     '- parsed_errors: 1',
     '- diagnoses: 1',
