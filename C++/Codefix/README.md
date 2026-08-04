@@ -1,5 +1,9 @@
 # CodeFix-Agent 需求分析文档 V0.1
 
+> 当前定位补充：CodeFix-Agent 已从单一的 C/C++ 构建诊断工具，扩展为“工程故障诊断 Agent 平台”。
+> 第一阶段仍以 C/C++ 构建诊断作为可运行 MVP；后续会通过 `DiagnosisTask`、`Skill/Playbook`、`RAG`、`ToolCall`、`Evidence` 和 `Report` 抽象，扩展 Redis OOM、接口 5xx、数据库慢查询等故障诊断场景。
+> 新版架构请优先查看 `系统架构设计.md`、`项目流程图.md` 和 `docs/learning/00-5-product-boundary-rearchitecture.md`。
+
 ## 一、项目名称
 
 **CodeFix-Agent：面向 C/C++ 工程的智能构建诊断与测试生成平台**

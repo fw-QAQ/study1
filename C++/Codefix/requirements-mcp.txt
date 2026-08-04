@@ -1,0 +1,2 @@
+# Stage 36 uses the official Tier 1 Python SDK as the protocol implementation.
+mcp==2.0.0
