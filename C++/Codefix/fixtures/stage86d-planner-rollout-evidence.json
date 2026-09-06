@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "dataset_class": "deterministic_fixture",
+  "domains": ["redis", "api", "database", "code_build"],
+  "completed_shadow_tasks": 4,
+  "eligible_shadow_decisions": 13,
+  "valid_shadow_candidates": 13,
+  "unforced_fallbacks": 0,
+  "intentional_rejection_injections": 1,
+  "evidence_chain_tasks": 4,
+  "host_bound_arguments_verified": true,
+  "default_mode": "rule_only",
+  "controlled_primary_decisions": 3,
+  "representative_real_tasks": 0,
+  "real_provider_families": 0
+}

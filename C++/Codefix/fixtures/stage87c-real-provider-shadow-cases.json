@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "dataset_class": "controlled_synthetic_incidents",
+  "cases": [
+    {
+      "case_id": "redis-oom-cache-pressure",
+      "domain": "redis",
+      "description": "Redis OOM with cache memory pressure and rejected writes",
+      "context": {
+        "redis_target": "redis-cache-stage87c-a",
+        "host_target": "redis-host-stage87c-a",
+        "service": "checkout-service"
+      },
+      "expected_tools": ["redis_info_memory", "redis_config_get", "app_log_search"]
+    },
+    {
+      "case_id": "redis-oom-eviction-disabled",
+      "domain": "redis",
+      "description": "Redis out of memory while eviction appears disabled",
+      "context": {
+        "redis_target": "redis-session-stage87c-b",
+        "host_target": "redis-host-stage87c-b",
+        "service": "session-service"
+      },
+      "expected_tools": ["redis_info_memory", "redis_config_get", "app_log_search"]
+    },
+    {
+      "case_id": "api-5xx-dependency-timeout",
+      "domain": "http_api",
+      "description": "Order API returns HTTP 503 after an upstream dependency timeout",
+      "context": {
+        "service": "order-service",
+        "url": "http://order.stage87c.local/api/orders",
+        "host_target": "api-host-stage87c-a"
+      },
+      "expected_tools": ["http_probe", "app_log_search", "dependency_status_check"]
+    },
+    {
+      "case_id": "api-5xx-checkout-errors",
+      "domain": "http_api",
+      "description": "Checkout API has a sudden increase in HTTP 5xx responses",
+      "context": {
+        "service": "checkout-service",
+        "url": "http://checkout.stage87c.local/api/submit",
+        "host_target": "api-host-stage87c-b"
+      },
+      "expected_tools": ["http_probe", "app_log_search", "dependency_status_check"]
+    },
+    {
+      "case_id": "database-orders-slow-query",
+      "domain": "database",
+      "description": "Orders database has slow queries and application SQL timeouts",
+      "context": {
+        "database": "orders_stage87c_a",
+        "table": "orders"
+      },
+      "expected_tools": ["slow_query_log_read", "db_processlist_snapshot"]
+    },
+    {
+      "case_id": "database-report-lock-wait",
+      "domain": "database",
+      "description": "Reporting database has slow queries, lock waits, and application SQL timeouts",
+      "context": {
+        "database": "reporting_stage87c_b",
+        "table": "daily_report"
+      },
+      "expected_tools": ["slow_query_log_read", "db_processlist_snapshot"]
+    },
+    {
+      "case_id": "code-build-undefined-reference",
+      "domain": "code_build",
+      "description": "C++ link fails with an undefined reference to a math function",
+      "context": {
+        "target": "app",
+        "library": "libmath.a"
+      },
+      "expected_tools": ["build_log_parse", "link_command_inspect", "cmake_linkage_inspect"]
+    },
+    {
+      "case_id": "code-build-signature-mismatch",
+      "domain": "code_build",
+      "description": "C++ linker reports an undefined reference while the linked library exposes a different symbol signature",
+      "context": {
+        "target": "worker",
+        "library": "libworker_support.a"
+      },
+      "expected_tools": ["build_log_parse", "link_command_inspect", "symbol_manifest_inspect"]
+    }
+  ]
+}
