@@ -1,5 +1,7 @@
 (function () {
-  const DEFAULT_API_BASE = 'http://127.0.0.1:8765/api';
+  const DEFAULT_API_BASE = window.location.protocol === 'http:' || window.location.protocol === 'https:'
+    ? `${window.location.origin}/api`
+    : 'http://127.0.0.1:8765/api';
 
   // delay 用来模拟后端任务耗时。
   // 轻量前端先跑 mock 流程，通过短暂停顿让 loading、状态切换和按钮禁用都能被验证。
@@ -143,8 +145,7 @@
     }, config);
   }
 
-  // getReport 获取 Markdown 报告文本。
-  // 第一版报告区用纯文本预览，后续要接 markdown-it 或下载接口时，只改这里即可。
+  // getReport 获取 Markdown 报告原文；解析与安全展示属于 UI 层，API 边界始终保留文本合同。
   async function getReport(projectId, options = 'mock') {
     const config = normalizeOptions(options);
     if (config.mode === 'mock') {
@@ -155,12 +156,153 @@
     return requestText(`/projects/${projectId}/report/markdown`, config);
   }
 
+  // analyzeModel 只调用受限模型网关；返回内容是辅助建议，不写入诊断证据或报告事实。
+  async function analyzeModel(prompt, options = 'mock') {
+    const config = normalizeOptions(options);
+    if (config.mode === 'mock') {
+      await delay(320);
+      return {
+        status: 'ok',
+        classification: 'advisory_non_evidence',
+        provider: 'mock',
+        model: 'mock-model',
+        analysis: [
+          '## 最可能根因',
+          '当前错误最可能由错误行末尾缺少分号引起。',
+          '## 判断依据',
+          '编译器在 `return` 前报告语法不完整，且源码上下文中的上一条输出语句没有分号。',
+          '## 因果解释',
+          '上一条语句未结束，解析器继续读取 `return`，因此在该位置暴露错误。',
+          '## 其他可能性',
+          '仍应检查错误位置之前是否存在未闭合的括号或宏展开异常。',
+          '## 建议操作',
+          '人工确认错误行并补充分号，然后重新构建和运行测试。'
+        ].join('\n\n')
+      };
+    }
+
+    return requestJson('/model/analyze', {
+      method: 'POST',
+      body: JSON.stringify({ prompt })
+    }, config);
+  }
+
+  // Agent API 始终返回持久化资源；页面不解析服务日志，也不自行判断 Redis/C++ 领域。
+  async function getAgentSkills(options = 'mock') {
+    const config = normalizeOptions(options);
+    if (config.mode === 'mock') {
+      await delay(80);
+      return { items: window.CodeFixMock.agent.skills };
+    }
+    return requestJson('/agent/skills', { method: 'GET' }, config);
+  }
+
+  async function createAgentTask(payload, options = 'mock') {
+    const config = normalizeOptions(options);
+    if (config.mode === 'mock') {
+      await delay(120);
+      window.CodeFixMock.agent.task.task_id = payload.task_id;
+      window.CodeFixMock.agent.task.input_text = payload.description;
+      window.CodeFixMock.agent.state.task_id = payload.task_id;
+      window.CodeFixMock.agent.state.goal = payload.description;
+      return {
+        task: window.CodeFixMock.agent.task,
+        links: { task: `/api/agent/tasks/${payload.task_id}` }
+      };
+    }
+    return requestJson('/agent/tasks', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }, config);
+  }
+
+  async function getAgentTask(taskId, options = 'mock') {
+    const config = normalizeOptions(options);
+    if (config.mode === 'mock') {
+      await delay(60);
+      return window.CodeFixMock.agent.task;
+    }
+    return requestJson(`/agent/tasks/${encodeURIComponent(taskId)}`, { method: 'GET' }, config);
+  }
+
+  async function getAgentResource(taskId, resource, options = 'mock') {
+    const config = normalizeOptions(options);
+    if (config.mode === 'mock') {
+      await delay(40);
+      return window.CodeFixMock.agent[resource];
+    }
+    return requestJson(
+      `/agent/tasks/${encodeURIComponent(taskId)}/${resource}`,
+      { method: 'GET' },
+      config
+    );
+  }
+
+  async function getAgentReportMarkdown(taskId, options = 'mock') {
+    const config = normalizeOptions(options);
+    if (config.mode === 'mock') {
+      await delay(40);
+      return window.CodeFixMock.agent.reportMarkdown;
+    }
+    return requestText(
+      `/agent/tasks/${encodeURIComponent(taskId)}/report/markdown`,
+      config
+    );
+  }
+
+  // getAgentLocalizedReportMarkdown 读取后端已做摘要绑定和不可变事实校验的中文派生报告。
+  // 使用独立路径可避免翻译失败时把 canonical 原文误标成中文模型报告。
+  async function getAgentLocalizedReportMarkdown(taskId, options = 'mock') {
+    const config = normalizeOptions(options);
+    if (config.mode === 'mock') {
+      await delay(40);
+      return window.CodeFixMock.agent.localizedReportMarkdown ||
+        window.CodeFixMock.agent.reportMarkdown;
+    }
+    return requestText(
+      `/agent/tasks/${encodeURIComponent(taskId)}/report/markdown/zh-CN`,
+      config
+    );
+  }
+
+  // SSE 只负责通知页面重新读取权威资源；事件 message 不会被解释成证据或 Verifier 结论。
+  function openAgentEventStream(taskId, handlers, options = 'mock') {
+    const config = normalizeOptions(options);
+    if (config.mode === 'mock') {
+      const timer = window.setTimeout(() => handlers.onUpdate(), 80);
+      return { close: () => window.clearTimeout(timer) };
+    }
+    const source = new EventSource(apiUrl(
+      config.apiBase,
+      `/agent/tasks/${encodeURIComponent(taskId)}/events/stream`
+    ));
+    source.onmessage = handlers.onUpdate;
+    source.onerror = handlers.onError;
+    const eventTypes = [
+      'task.created', 'task.status.changed', 'skill.routed', 'tool.completed',
+      'evidence.added', 'hypothesis.updated', 'report.ready', 'task.failed',
+      'agent.state.created', 'agent.planning', 'agent.action.proposed',
+      'agent.plan.revised', 'agent.tool.running', 'agent.observation.recorded',
+      'agent.verifier.running', 'agent.completed', 'agent.stopped', 'agent.failed'
+    ];
+    eventTypes.forEach((eventType) => source.addEventListener(eventType, handlers.onUpdate));
+    return source;
+  }
+
   window.CodeFixApi = {
     checkHealth,
     importProject,
     scanProject,
     runDiagnosis,
     runTestFlow,
-    getReport
+    getReport,
+    analyzeModel,
+    getAgentSkills,
+    createAgentTask,
+    getAgentTask,
+    getAgentResource,
+    getAgentReportMarkdown,
+    getAgentLocalizedReportMarkdown,
+    openAgentEventStream
   };
 })();

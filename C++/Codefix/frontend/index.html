@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CodeFix-Agent 工作台</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -11,17 +12,115 @@
     <header class="topbar">
       <div>
         <p class="eyebrow">CodeFix-Agent</p>
-        <h1>C/C++ 构建诊断工作台</h1>
+        <h1>AIOps 故障诊断 Agent</h1>
       </div>
       <div class="status-strip">
-        <span class="status-pill">{{ currentStage }}</span>
-        <span class="mode-pill">API: {{ backendMode }}</span>
+        <span v-if="workspaceView === 'engineering'" class="status-pill">{{ currentStage }}</span>
         <span class="status-pill" :class="backendStatusClass">{{ backendStatusText }}</span>
       </div>
     </header>
 
+    <nav class="workspace-navigation" aria-label="工作台视图">
+      <div class="workspace-tabs" role="tablist" aria-label="选择工作方式">
+        <button
+          id="agent-tab"
+          type="button"
+          class="workspace-tab"
+          :class="{ active: workspaceView === 'agent' }"
+          role="tab"
+          :aria-selected="workspaceView === 'agent'"
+          :tabindex="workspaceView === 'agent' ? 0 : -1"
+          aria-controls="agent-workspace"
+          @keydown="onWorkspaceTabKeydown"
+          @click="setWorkspaceView('agent')">
+          Agent 调查
+        </button>
+        <button
+          id="engineering-tab"
+          type="button"
+          class="workspace-tab"
+          :class="{ active: workspaceView === 'engineering' }"
+          role="tab"
+          :aria-selected="workspaceView === 'engineering'"
+          :tabindex="workspaceView === 'engineering' ? 0 : -1"
+          aria-controls="engineering-project"
+          @keydown="onWorkspaceTabKeydown"
+          @click="setWorkspaceView('engineering')">
+          工程工具
+        </button>
+      </div>
+      <button
+        id="connection-settings-toggle"
+        type="button"
+        class="connection-settings-button"
+        :aria-expanded="connectionSettingsOpen"
+        aria-controls="connection-settings"
+        @click="toggleConnectionSettings">
+        连接设置
+        <span aria-hidden="true">{{ connectionSettingsOpen ? '收起' : '展开' }}</span>
+      </button>
+    </nav>
+
+    <section
+      id="connection-settings"
+      class="connection-settings-panel"
+      v-show="connectionSettingsOpen"
+      role="region"
+      aria-labelledby="connection-settings-toggle">
+      <div class="connection-settings-heading">
+        <div>
+          <h2>连接设置</h2>
+          <p>默认使用当前页面对应的 API；只有切换环境或排查连接时才需要调整。</p>
+        </div>
+        <span class="status-pill" :class="backendStatusClass">{{ backendStatusText }}</span>
+      </div>
+      <div class="connection-settings-grid">
+        <label>
+          后端模式
+          <select v-model="backendMode">
+            <option value="mock">mock</option>
+            <option value="api">api</option>
+          </select>
+        </label>
+        <label>
+          API 地址
+          <input v-model="apiBase" type="text" placeholder="http://127.0.0.1:8765/api">
+        </label>
+        <button type="button" class="secondary-button" @click="checkBackendHealth" :disabled="loading">检查连接</button>
+      </div>
+      <div v-if="backendHealth" class="summary-grid backend-evidence">
+        <div>
+          <span>后端服务</span>
+          <strong>{{ backendHealth.service || '-' }}</strong>
+        </div>
+        <div>
+          <span>CLI 可用</span>
+          <strong>{{ yesNo(backendHealth.codefix_bin_exists) }}</strong>
+        </div>
+        <div>
+          <span>workspace_root</span>
+          <strong>{{ backendHealth.workspace_root || '-' }}</strong>
+        </div>
+        <div>
+          <span>codefix_bin</span>
+          <strong>{{ backendHealth.codefix_bin || '-' }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="global-feedback" aria-live="polite">
+      <div v-if="errorMessage" class="alert error">{{ errorMessage }}</div>
+      <div v-if="loading" class="alert info">正在执行：{{ activeAction }}</div>
+    </div>
+
     <main class="workspace">
-      <section class="panel project-panel">
+      <section
+        id="engineering-project"
+        class="panel project-panel"
+        v-show="workspaceView === 'engineering'"
+        role="tabpanel"
+        aria-labelledby="engineering-tab"
+        tabindex="0">
         <div class="panel-header">
           <div>
             <h2>项目导入</h2>
@@ -32,54 +131,20 @@
 
         <div class="form-grid">
           <label>
-            后端模式
-            <select v-model="backendMode">
-              <option value="mock">mock</option>
-              <option value="api">api</option>
-            </select>
-          </label>
-          <label>
-            API 地址
-            <input v-model="apiBase" type="text" placeholder="http://127.0.0.1:8765/api">
-          </label>
-          <label>
             项目名称
             <input v-model="projectForm.name" type="text" placeholder="sample_project">
           </label>
           <label>
             虚拟机项目路径
-            <input v-model="projectForm.sourcePath" type="text" placeholder="/home/zhilin/projects/codefix-agent/sample_project">
+            <input v-model="projectForm.sourcePath" type="text" placeholder="/srv/codefix/import/sample_project">
           </label>
         </div>
 
         <div class="action-row">
-          <button type="button" class="secondary-button" @click="checkBackendHealth" :disabled="loading">检查连接</button>
           <button type="button" @click="importProject" :disabled="loading">导入项目</button>
           <button type="button" @click="scanProject" :disabled="!project || loading">扫描项目</button>
           <button type="button" @click="runDiagnosis" :disabled="!project || loading">运行诊断</button>
           <button type="button" @click="runTestFlow" :disabled="!project || loading">生成并运行测试</button>
-        </div>
-
-        <div v-if="errorMessage" class="alert error">{{ errorMessage }}</div>
-        <div v-if="loading" class="alert info">正在执行：{{ activeAction }}</div>
-
-        <div v-if="backendHealth" class="summary-grid backend-evidence">
-          <div>
-            <span>后端服务</span>
-            <strong>{{ backendHealth.service || '-' }}</strong>
-          </div>
-          <div>
-            <span>CLI 可用</span>
-            <strong>{{ yesNo(backendHealth.codefix_bin_exists) }}</strong>
-          </div>
-          <div>
-            <span>workspace_root</span>
-            <strong>{{ backendHealth.workspace_root || '-' }}</strong>
-          </div>
-          <div>
-            <span>codefix_bin</span>
-            <strong>{{ backendHealth.codefix_bin || '-' }}</strong>
-          </div>
         </div>
 
         <div v-if="project" class="summary-grid">
@@ -102,7 +167,511 @@
         </div>
       </section>
 
-      <section class="panel">
+      <section
+        id="agent-workspace"
+        class="panel agent-workbench-panel"
+        v-show="workspaceView === 'agent'"
+        role="tabpanel"
+        aria-labelledby="agent-tab"
+        tabindex="0">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">只读证据调查</p>
+            <h2>Agent 调查工作台</h2>
+            <p>描述问题后，Agent 会进行受控的只读调查，并优先展示结论和关键证据。</p>
+          </div>
+        </div>
+
+        <section class="agent-demo-showcase" aria-labelledby="agent-demo-title">
+          <div class="agent-demo-heading">
+            <div>
+              <p class="eyebrow">上传故障案例</p>
+              <h3 id="agent-demo-title">从演示文件开始一次真实调查</h3>
+            </div>
+            <p>选择本地 `.codefix-demo.json` 文件。通过合同校验后，Agent 才会检索知识、规划只读检查并生成带证据链的报告。</p>
+          </div>
+
+          <div class="agent-demo-upload-grid">
+            <label class="agent-demo-file-picker" :class="{ invalid: demoFileError }">
+              <span class="agent-demo-upload-icon" aria-hidden="true">↑</span>
+              <strong>选择演示文件</strong>
+              <span>{{ demoFileName || '支持 Redis OOM、API 5xx 和数据库慢查询演示文件' }}</span>
+              <input
+                ref="demoFileInput"
+                data-testid="demo-file-input"
+                type="file"
+                accept=".json,application/json"
+                @change="onDemoFileSelected"
+                :disabled="loading"
+                aria-describedby="agent-demo-file-help agent-demo-file-error">
+            </label>
+
+            <div class="agent-demo-upload-help" id="agent-demo-file-help">
+              <strong>上传边界</strong>
+              <p>仅接受不超过 64 KiB 的 `.codefix-demo.json`。文件只提供问题描述与调查范围，不包含根因答案、工具路径或报告。</p>
+            </div>
+          </div>
+
+          <p
+            v-if="demoFileError"
+            id="agent-demo-file-error"
+            class="agent-demo-file-error"
+            role="alert">{{ demoFileError }}</p>
+
+          <article
+            v-if="demoPackage"
+            class="agent-demo-preview"
+            data-testid="demo-package-preview"
+            aria-live="polite"
+            aria-labelledby="agent-demo-preview-title">
+            <div>
+              <span class="agent-demo-label">文件校验通过</span>
+              <h4 id="agent-demo-preview-title">{{ demoPackage.title }}</h4>
+              <p>{{ demoPackage.summary }}</p>
+              <small>案例 ID：{{ demoPackage.case_id }} · 类型：AIOps 故障诊断演示</small>
+            </div>
+            <button
+              type="button"
+              class="agent-primary-button agent-demo-submit"
+              data-testid="demo-submit"
+              @click="submitDemoPackage"
+              :disabled="loading">
+              开始 Agent 诊断
+            </button>
+          </article>
+        </section>
+
+        <div v-if="!demoPackage && !agentTask" class="agent-composer">
+          <div class="agent-composer-heading">
+            <p class="eyebrow">备用入口</p>
+            <h3>手动描述问题</h3>
+            <p>没有演示文件时，也可以直接说明现象、错误信息和已经观察到的情况。</p>
+          </div>
+          <label class="agent-goal-field">
+            <span>问题描述</span>
+            <textarea
+              v-model="agentForm.goal"
+              maxlength="8192"
+              rows="5"
+              placeholder="例如：Redis 写入时报 OOM command not allowed，最近内存持续升高"></textarea>
+          </label>
+          <div class="agent-primary-action">
+            <button
+              type="button"
+              class="agent-primary-button"
+              @click="createAgentTask"
+              :disabled="loading || !agentForm.goal.trim()">
+              开始手动调查
+            </button>
+            <p>Agent 只会执行允许的只读检查，不会修改代码、配置或运行任意命令。</p>
+          </div>
+
+          <details class="agent-advanced-options">
+            <summary>高级选项与已有调查</summary>
+            <div class="agent-advanced-grid">
+              <label>
+                当前任务 ID（自动生成）
+                <input :value="agentForm.taskId" type="text" readonly aria-describedby="agent-task-id-help">
+                <small id="agent-task-id-help">新调查会自动使用安全格式的 ID，无需手动填写。</small>
+              </label>
+              <label>
+                读取已有调查
+                <input v-model="agentLookupTaskId" type="text" maxlength="96" placeholder="输入已有任务 ID">
+                <small>只在恢复以前的调查时需要。</small>
+              </label>
+              <label class="agent-context-field">
+                调查补充信息（按场景填写）
+                <textarea v-model="agentForm.contextText" rows="7" spellcheck="false"></textarea>
+                <small>Redis、API 5xx 和数据库演示会自动填写；手动调查时这里只接受字符串键值。C++ Linker 仍需提供任务工作区内的只读制品路径。</small>
+              </label>
+            </div>
+            <div class="agent-advanced-actions">
+              <button
+                type="button"
+                class="secondary-button"
+                @click="loadAgentTask"
+                :disabled="loading || !agentLookupTaskId.trim()">
+                读取已有调查
+              </button>
+              <button
+                v-if="agentTask"
+                type="button"
+                class="secondary-button"
+                @click="refreshAgentResources()"
+                :disabled="loading">
+                刷新当前调查
+              </button>
+            </div>
+          </details>
+        </div>
+
+        <div
+          v-if="agentTask"
+          class="agent-investigation"
+          data-testid="agent-investigation"
+          :data-task-status="agentTask.status">
+          <details class="agent-process-panel" data-testid="agent-process" :open="!agentTerminal" aria-live="polite">
+            <summary class="agent-process-heading">
+              <div>
+                <p class="eyebrow">实时调查轨迹</p>
+                <h3 id="agent-process-title">Agent 调用过程</h3>
+              </div>
+              <span>{{ agentProcessSteps.filter(step => step.status === 'completed').length }} / {{ agentProcessSteps.length }} 个阶段已完成</span>
+            </summary>
+            <ol class="agent-process-timeline">
+              <li
+                v-for="step in agentProcessSteps"
+                :key="step.key"
+                class="agent-process-step"
+                :class="step.status">
+                <span class="agent-process-marker" aria-hidden="true"></span>
+                <div>
+                  <small>{{ step.phase }}</small>
+                  <strong>{{ step.title }}</strong>
+                  <p>{{ step.detail }}</p>
+                </div>
+                <span class="agent-process-status">{{ step.status_label }}</span>
+              </li>
+            </ol>
+            <p class="agent-process-note">这里展示真实路由、Planner 决策、知识引用、ToolCall、Verifier 和报告状态；Planner 候选与参考知识都不是 RuntimeEvidence。</p>
+          </details>
+
+          <section
+            class="agent-result-overview"
+            data-testid="agent-result"
+            :data-terminal="agentTerminal ? 'true' : 'false'"
+            :class="agentResultView.tone"
+            aria-live="polite"
+            aria-atomic="true">
+            <div class="agent-result-heading">
+              <div>
+                <span class="agent-result-status">{{ agentResultView.status }}</span>
+                <h3>{{ agentResultView.title }}</h3>
+                <p>{{ agentResultView.summary }}</p>
+              </div>
+              <div class="agent-result-meta" aria-label="调查结果摘要">
+                <div>
+                  <span>调查进度</span>
+                  <strong>{{ agentExecutedRounds }} / {{ agentMaxRounds || '待路由' }} 轮</strong>
+                </div>
+                <div>
+                  <span>真实证据</span>
+                  <strong>{{ agentEvidence.length }} 条</strong>
+                </div>
+                <div>
+                  <span>停止原因</span>
+                  <strong>{{ agentTerminal ? agentStopReasonText : '调查进行中' }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="agent-symptom-card">
+              <span>故障现象</span>
+              <p>{{ agentTask.input_text }}</p>
+            </div>
+
+            <div class="agent-key-evidence">
+              <div class="agent-result-section-heading">
+                <h4>关键证据</h4>
+                <span>只展示本次调查实际采集并绑定的证据，最多 3 条</span>
+              </div>
+              <div v-if="agentKeyEvidenceView.length" class="agent-key-evidence-grid" data-testid="agent-key-evidence">
+                <article
+                  v-for="evidence in agentKeyEvidenceView"
+                  :key="evidence.evidence_id"
+                  :class="{ 'root-cause-support': evidence.is_root_cause_support }">
+                  <p>{{ evidence.display_summary }}</p>
+                  <dl class="agent-key-evidence-meta">
+                    <div><dt>来源</dt><dd>{{ evidence.source_label }} · {{ evidence.source_ref }}</dd></div>
+                    <div><dt>reliability</dt><dd>{{ evidence.reliability_label }}</dd></div>
+                  </dl>
+                </article>
+              </div>
+              <p v-else class="agent-result-empty">尚未产生可展示的真实证据，页面不会用进度事件、参考知识或模型文本填充这里。</p>
+            </div>
+
+            <div v-if="agentTerminal && agentFormalRootCauses.length" class="agent-result-conclusion confirmed-root-cause" data-testid="agent-root-cause">
+              <span>Confirmed Root Cause / 正式根因</span>
+              <ul>
+                <li v-for="cause in agentFormalRootCauses" :key="cause.hypothesis_id">
+                  <strong>{{ cause.display_statement }}</strong>
+                </li>
+              </ul>
+            </div>
+            <div v-else-if="agentTerminal" class="agent-result-conclusion cautious">
+              <span>正式结论</span>
+              <p>当前没有根因达到正式确认条件；证据不足时不会强行给结论。</p>
+            </div>
+
+            <section
+              v-if="agentReportMarkdown"
+              class="agent-localized-report"
+              data-testid="agent-localized-report">
+              <div class="agent-localized-report-heading">
+                <div>
+                  <span>模型翻译通道 · 非 RuntimeEvidence</span>
+                  <h4>中文诊断报告</h4>
+                  <p>因果解释、影响与修复建议来自经过不可变事实校验的中文派生报告；canonical 报告仍保留在专业详情中。</p>
+                </div>
+                <strong>{{ agentReportLocalizationStatus }}</strong>
+              </div>
+              <div
+                v-if="markdownAvailable"
+                class="markdown-body report-viewer"
+                v-html="agentReportHtml"></div>
+              <pre v-else class="report-viewer">{{ agentReportMarkdown }}</pre>
+            </section>
+          </section>
+
+          <details class="agent-professional-details">
+            <summary aria-describedby="agent-professional-description">
+              <span>
+                <strong>查看专业调查详情</strong>
+                <small id="agent-professional-description">Planner 审计、计划、知识、工具、证据链、Verifier、事件与完整报告</small>
+              </span>
+              <span class="agent-professional-summary-meta">
+                {{ agentExecutedRounds }} 轮 · {{ agentTools.length }} 次工具 · {{ agentEvidence.length }} 条证据
+              </span>
+            </summary>
+
+            <div class="agent-professional-content">
+              <div class="agent-professional-status" aria-label="专业调查状态">
+                <div class="status-strip">
+                  <span class="status-pill">{{ agentStreamState }}</span>
+                  <span v-if="agentTask" class="status-pill" :class="agentTerminal ? 'good' : ''">{{ agentTask.status }}</span>
+                  <span v-if="agentState" class="status-pill agent-live-pill">Agent {{ agentState.status }}</span>
+                </div>
+              </div>
+
+              <div class="agent-skill-strip" v-if="agentSkills.length">
+                <span>可用 Agent Skills</span>
+                <strong v-for="skill in agentSkills" :key="skill.skill_id">{{ skill.name }} · 最多 {{ skill.max_iterations }} 轮</strong>
+              </div>
+
+              <div class="agent-hero-grid">
+            <article>
+              <span>调查目标</span>
+              <strong>{{ agentState ? agentState.goal : agentTask.input_text }}</strong>
+            </article>
+            <article>
+              <span>Skill / Domain</span>
+              <strong>{{ agentTask.skill_id || '路由中' }} / {{ agentTask.domain || 'auto' }}</strong>
+            </article>
+            <article>
+              <span>当前 Round</span>
+              <strong>{{ agentExecutedRounds }} / {{ agentMaxRounds || '待路由' }}</strong>
+              <small>{{ agentState ? '来自持久化 AgentState' : '等待 AgentState' }}</small>
+            </article>
+            <article>
+              <span>剩余只读轮次</span>
+              <strong>{{ agentMaxRounds ? agentRemainingRounds : '-' }}</strong>
+              <small>工具 {{ agentState ? agentState.budget.tool_calls_used : agentTools.length }} / {{ agentState ? agentState.budget.tool_call_limit : (agentMaxRounds || '-') }}，不是模型估算</small>
+            </article>
+          </div>
+
+          <div class="agent-board-grid">
+            <section class="agent-board-card agent-planner-card">
+              <div class="agent-card-heading">
+                <div>
+                  <span class="agent-card-kicker planner">Planner · 决策审计</span>
+                  <h3>每轮调查动作如何产生</h3>
+                </div>
+                <span>{{ agentPlannerAudits.length }} 轮</span>
+              </div>
+              <p class="planner-summary">{{ agentPlannerSummary }}</p>
+              <div v-if="agentPlannerAuditView.length" class="planner-audit-list">
+                <article v-for="audit in agentPlannerAuditView" :key="audit.audit_id" :class="audit.tone">
+                  <div>
+                    <strong>第 {{ audit.round }} 轮 · {{ audit.origin_label }}</strong>
+                    <span>{{ audit.mode_label }}</span>
+                  </div>
+                  <p>{{ audit.comparison_label }} · 模型结果 {{ audit.model_outcome }}</p>
+                  <small v-if="audit.rejection_label">拒绝分类：{{ audit.rejection_label }}（{{ audit.rejection_category }}）</small>
+                  <small>Provider {{ audit.model_provider_succeeded ? '成功' : '未成功/未调用' }} · 合同 {{ audit.model_candidate_validated ? '通过' : '未通过/未调用' }} · {{ audit.model_latency_ms }} ms · budget {{ audit.estimated_budget_units }}</small>
+                  <small>{{ audit.limitation }}</small>
+                </article>
+              </div>
+              <p v-else class="empty-state">Planner 尚未产生持久化审计记录。</p>
+              <p class="planner-evidence-boundary">Planner 记录解释“为何选择下一步”；只有只读工具输出绑定为 RuntimeEvidence 后，才可支持正式 RCA。</p>
+            </section>
+
+            <section class="agent-board-card agent-plan-card">
+              <div class="agent-card-heading">
+                <div>
+                  <span class="agent-card-kicker">Plan</span>
+                  <h3>当前调查计划</h3>
+                </div>
+                <span class="status-pill">修订 {{ agentPlanRevision }}</span>
+              </div>
+              <ol v-if="agentPlanSteps.length" class="agent-step-list">
+                <li v-for="(step, index) in agentPlanSteps" :key="step.step_id">
+                  <span class="step-index">{{ index + 1 }}</span>
+                  <div>
+                    <strong>{{ step.purpose }}</strong>
+                    <p>AgentAction：{{ step.tool_name || '计划问题，尚未选择工具' }}</p>
+                    <small>预期证据：{{ step.expected_evidence.join('、') || '未声明' }} · {{ step.status }}</small>
+                  </div>
+                </li>
+              </ol>
+              <p v-else class="empty-state">Planner 尚未持久化本轮动作或调查计划。</p>
+              <div v-if="agentPlanEvents.length" class="plan-revision-list">
+                <strong>计划调整</strong>
+                <p v-for="event in agentPlanEvents" :key="event.event_id">{{ event.message }}</p>
+              </div>
+            </section>
+
+            <section class="agent-board-card">
+              <div class="agent-card-heading">
+                <div>
+                  <span class="agent-card-kicker knowledge">RAG · 非证据</span>
+                  <h3>参考知识</h3>
+                </div>
+                <span>{{ agentLiveKnowledge.length }} 条</span>
+              </div>
+              <article v-for="reference in agentLiveKnowledge" :key="reference.reference_id" class="knowledge-item">
+                <strong>{{ reference.title }}</strong>
+                <small>{{ reference.section }} · score {{ reference.retrieval_score }}</small>
+                <p>{{ reference.content_excerpt }}</p>
+                <code>{{ reference.reference_id }}</code>
+              </article>
+              <p v-if="!agentLiveKnowledge.length" class="empty-state">尚无作用域内知识引用。知识只能指导检查方向，不能证明本次事实。</p>
+            </section>
+
+            <section class="agent-board-card agent-tool-card">
+              <div class="agent-card-heading">
+                <div>
+                  <span class="agent-card-kicker">Tool</span>
+                  <h3>只读工具执行</h3>
+                </div>
+                <span>{{ agentTools.length }} 次</span>
+              </div>
+              <article v-if="agentCurrentAction" class="active-tool-call">
+                <span class="timeline-dot" :class="agentState.current_tool_status === 'failed' ? 'bad' : (agentState.current_tool_status === 'succeeded' ? 'good' : 'running')"></span>
+                <div>
+                  <small>本轮工具 · {{ agentState.current_tool_status }}</small>
+                  <strong>{{ agentCurrentAction.tool_name }}</strong>
+                  <p>{{ agentCurrentAction.rationale }}</p>
+                  <code>{{ agentCurrentAction.action_id }}</code>
+                  <p v-if="agentState.current_tool_error" class="tool-error">{{ agentState.current_tool_error }}</p>
+                </div>
+              </article>
+              <div v-if="agentTools.length" class="agent-timeline">
+                <article v-for="tool in agentTools" :key="tool.tool_call_id">
+                  <span class="timeline-dot" :class="tool.status === 'succeeded' ? 'good' : 'bad'"></span>
+                  <div>
+                    <strong>{{ tool.tool_name }}</strong>
+                    <p>{{ tool.output_summary || tool.error_message || '没有输出摘要' }}</p>
+                    <small>{{ tool.status }} · {{ tool.risk_level }} · {{ tool.duration_ms }} ms</small>
+                  </div>
+                </article>
+              </div>
+              <p v-else class="empty-state">没有已持久化的工具调用。</p>
+            </section>
+
+            <section class="agent-board-card agent-evidence-card">
+              <div class="agent-card-heading">
+                <div>
+                  <span class="agent-card-kicker evidence">RuntimeEvidence</span>
+                  <h3>证据绑定观察</h3>
+                </div>
+                <span>{{ agentObservations.length }} 条</span>
+              </div>
+              <article v-for="observation in agentObservations" :key="observation.evidence_id" class="observation-item">
+                <div>
+                  <strong>{{ observation.evidence_type || '已绑定 RuntimeEvidence' }}</strong>
+                  <span>{{ observation.reliability === undefined ? '权威 ID 已持久化' : '可信度 ' + observation.reliability }}</span>
+                </div>
+                <p>{{ observation.summary }}</p>
+                <small>{{ observation.observation_id }} ← {{ observation.evidence_id }} ← {{ observation.tool_name }} / {{ observation.tool_call_id || observation.action_id }}</small>
+                <code v-if="observation.content_ref">{{ observation.content_ref }}</code>
+              </article>
+              <p v-if="!agentObservations.length" class="empty-state">尚未产生真实 RuntimeEvidence；此时不展示观察结论。</p>
+            </section>
+
+            <section class="agent-board-card agent-verifier-card">
+              <div class="agent-card-heading">
+                <div>
+                  <span class="agent-card-kicker verifier">RCA / Verifier</span>
+                  <h3>正式结论与停止门</h3>
+                </div>
+              </div>
+              <dl v-if="agentState || agentReport" class="verifier-grid">
+                <dt>当前证据绑定假设</dt>
+                <dd>
+                  <ul v-if="agentFormalHypotheses.length">
+                    <li v-for="hypothesis in agentFormalHypotheses" :key="hypothesis.status + hypothesis.statement">
+                      <strong>{{ hypothesis.status }}</strong> · {{ hypothesis.statement }}
+                    </li>
+                  </ul>
+                  <span v-else>RootCauseAnalyzer 尚未形成可展示的 confirmed/open 状态。</span>
+                </dd>
+                <dt>最终根因</dt>
+                <dd>
+                  <ul v-if="agentReport && agentReport.root_causes.length">
+                    <li v-for="cause in agentReport.root_causes" :key="cause">{{ cause }}</li>
+                  </ul>
+                  <span v-else>没有根因达到正式确认条件，Agent 已保持克制。</span>
+                </dd>
+                <dt>最新 Verifier 结果</dt>
+                <dd v-if="agentVerifierRecord">
+                  <strong>{{ agentVerifierRecord.decision }}</strong>
+                  <p>{{ agentVerifierRecord.rationale }}</p>
+                  <small>Round {{ agentVerifierRecord.round }} · evidence {{ agentVerifierRecord.evidence_ids.join('、') || '无' }}</small>
+                </dd>
+                <dd v-else>Verifier 尚未产生逐轮记录。</dd>
+                <dt>停止原因</dt>
+                <dd><strong>{{ agentStopReason }}</strong></dd>
+                <dt>计划调整轨迹</dt>
+                <dd>
+                  <ol v-if="agentReport && agentReport.investigation_trail.length">
+                    <li v-for="item in agentReport.investigation_trail" :key="item">{{ item }}</li>
+                  </ol>
+                  <span v-else>没有结构化调查轨迹。</span>
+                </dd>
+                <dt>证据引用</dt>
+                <dd>{{ agentState ? agentState.evidence_ids.join('、') : (agentReport ? agentReport.evidence_refs.join('、') : '无') }}</dd>
+              </dl>
+              <p v-else class="empty-state">Verifier 尚未生成正式报告；事件或模型文字不会在这里冒充结论。</p>
+            </section>
+
+            <section class="agent-board-card agent-event-card">
+              <div class="agent-card-heading">
+                <div>
+                  <span class="agent-card-kicker event">TaskEvent · 进度</span>
+                  <h3>实时调查事件</h3>
+                </div>
+                <span>{{ agentEvents.length }} 条</span>
+              </div>
+              <div v-if="agentEvents.length" class="event-list">
+                <article v-for="event in agentEvents" :key="event.event_id">
+                  <time>{{ event.occurred_at }}</time>
+                  <strong>{{ event.event_type }}</strong>
+                  <p>{{ event.message }}</p>
+                </article>
+              </div>
+              <p v-else class="empty-state">等待 Repository-backed SSE 事件。事件仅表示进度，不自动成为证据。</p>
+            </section>
+          </div>
+
+              <section class="agent-report-card" data-testid="agent-report" :data-report-ready="agentReport ? 'true' : 'false'">
+            <div class="agent-card-heading">
+              <div>
+                <span class="agent-card-kicker">Canonical Evidence-bound Markdown</span>
+                <h3>Canonical 原始调查报告</h3>
+              </div>
+              <span v-if="agentReport" class="status-pill good">{{ agentReport.report_id }}</span>
+            </div>
+            <div v-if="agentCanonicalReportMarkdown && markdownAvailable" class="markdown-body report-viewer" v-html="agentCanonicalReportHtml"></div>
+            <pre v-else-if="agentCanonicalReportMarkdown" class="report-viewer">{{ agentCanonicalReportMarkdown }}</pre>
+            <p v-else class="empty-state">报告尚未生成。Markdown 原始 HTML 会被安全转义。</p>
+              </section>
+            </div>
+          </details>
+        </div>
+        <p v-else class="empty-state agent-empty-state">描述问题后开始调查；已有调查可从高级选项恢复。</p>
+      </section>
+
+      <section class="panel" v-show="workspaceView === 'engineering'">
         <div class="panel-header">
           <div>
             <h2>项目扫描</h2>
@@ -144,7 +713,7 @@
         <p v-else class="empty-state">导入项目后点击“扫描项目”。</p>
       </section>
 
-      <section class="panel">
+      <section class="panel" v-show="workspaceView === 'engineering'">
         <div class="panel-header">
           <div>
             <h2>构建诊断</h2>
@@ -173,7 +742,7 @@
         <p v-else class="empty-state">点击“运行诊断”后展示构建结果。</p>
       </section>
 
-      <section class="panel diagnosis-panel">
+      <section class="panel diagnosis-panel" v-show="workspaceView === 'engineering'">
         <div class="panel-header">
           <div>
             <h2>错误诊断</h2>
@@ -188,8 +757,8 @@
               v-for="(error, index) in errors"
               :key="index"
               type="button"
-              :class="{ active: selectedErrorIndex === index }"
-              @click="selectedErrorIndex = index">
+              :class="{ selected: selectedErrorIndex === index }"
+              @click="selectEngineeringError(index)">
               <b>{{ error.error_type }}</b>
               <span>{{ shortPath(error.file) }}:{{ error.line }}</span>
               <small>{{ error.message }}</small>
@@ -198,7 +767,13 @@
 
           <div class="code-card">
             <h3>源码上下文</h3>
-            <pre><code>{{ selectedContext ? selectedContext.content : '暂无上下文' }}</code></pre>
+            <div v-if="selectedSourceLines.length" class="source-code" role="region" aria-label="带错误位置高亮的源码上下文">
+              <div v-for="line in selectedSourceLines" :key="line.lineNumber" class="source-line" :class="{ 'error-line': line.isError }">
+                <span class="source-line-number">{{ line.lineNumber }}</span>
+                <code><template v-if="line.isError">{{ line.beforeError }}<mark class="error-column">{{ line.errorToken }}</mark>{{ line.afterError }}</template><template v-else>{{ line.content }}</template></code>
+              </div>
+            </div>
+            <pre v-else><code>暂无上下文</code></pre>
           </div>
 
           <div class="suggestion-card" v-if="selectedDiagnosis">
@@ -220,7 +795,7 @@
         <p v-else class="empty-state">运行诊断后，这里会显示错误列表和诊断建议。</p>
       </section>
 
-      <section class="panel">
+      <section class="panel" v-show="workspaceView === 'engineering'">
         <div class="panel-header">
           <div>
             <h2>测试生成与执行</h2>
@@ -254,11 +829,11 @@
         <p v-else class="empty-state">点击“生成并运行测试”后展示测试结果。</p>
       </section>
 
-      <section class="panel evidence-panel">
+      <section class="panel evidence-panel" v-show="workspaceView === 'engineering'">
         <div class="panel-header">
           <div>
-            <h2>演示证据</h2>
-            <p>集中展示后端、workspace、日志、报告和测试产物路径。</p>
+            <h2>工程运行制品</h2>
+            <p>build log、workspace、report、CTest log 等用于复现与审计；它们是工程制品，不等同于支持正式根因的 RuntimeEvidence。</p>
           </div>
           <span v-if="evidenceItems.length" class="status-pill good">{{ evidenceItems.length }} 项</span>
         </div>
@@ -273,24 +848,69 @@
             <code>{{ item.value }}</code>
           </article>
         </div>
-        <p v-else class="empty-state">先点击“检查连接”，随后导入、诊断和测试会逐步补齐这里的证据。</p>
+        <p v-else class="empty-state">先点击“检查连接”，随后导入、诊断和测试会逐步补齐这里的工程制品。</p>
       </section>
 
-      <section class="panel report-panel">
+      <section class="panel model-panel" v-show="workspaceView === 'engineering'">
+        <div class="panel-header">
+          <div>
+            <h2>AI 诊断复核</h2>
+            <p>自动汇总当前错误、源码上下文和 Rule diagnosis；输出仅作辅助建议，不计入 RuntimeEvidence。</p>
+          </div>
+          <span
+            v-if="backendHealth && backendHealth.model_runtime"
+            class="status-pill"
+            :class="backendHealth.model_runtime.credential_available ? 'good' : 'bad'">
+            {{ backendHealth.model_runtime.credential_available ? backendHealth.model_runtime.model : '未配置凭据' }}
+          </span>
+        </div>
+
+        <div class="model-workspace">
+          <div class="model-prompt">
+            <strong>自动构造的复核输入</strong>
+            <p>切换左侧错误后会自动更新，无需重新填写完整 prompt。</p>
+            <textarea :value="modelDiagnosticPrompt" maxlength="8192" rows="12" readonly></textarea>
+          </div>
+          <div class="model-result">
+            <div class="model-advisory-notice"><strong>AI 辅助建议 / 非 RuntimeEvidence</strong><span>不会写入正式证据、正式根因或报告事实。</span></div>
+            <div class="action-row">
+              <button
+                type="button"
+                @click="analyzeWithModel"
+                :disabled="loading || !modelDiagnosticPrompt">
+                复核当前诊断
+              </button>
+            </div>
+            <div
+              v-if="modelResult && markdownAvailable"
+              class="markdown-body model-analysis"
+              v-html="modelAnalysisHtml"></div>
+            <pre v-else-if="modelResult">{{ modelResult.analysis }}</pre>
+            <p v-else class="empty-state">运行诊断并选择一个错误后，即可让 AI 复核现有规则诊断。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel report-panel" v-show="workspaceView === 'engineering'">
         <div class="panel-header">
           <div>
             <h2>报告预览</h2>
-            <p>第一版先用纯文本预览 Markdown 报告。</p>
+            <p>结构化展示诊断结论、证据和验证建议。</p>
           </div>
           <button type="button" class="secondary-button" @click="loadReport" :disabled="!project || loading">刷新报告</button>
         </div>
-        <pre v-if="reportMarkdown" class="report-viewer">{{ reportMarkdown }}</pre>
+        <div
+          v-if="reportMarkdown && markdownAvailable"
+          class="markdown-body report-viewer"
+          v-html="reportHtml"></div>
+        <pre v-else-if="reportMarkdown" class="report-viewer">{{ reportMarkdown }}</pre>
         <p v-else class="empty-state">运行诊断后，这里会展示 diagnosis.md 内容。</p>
       </section>
     </main>
   </div>
 
   <script src="./vendor/vue.global.js"></script>
+  <script src="./vendor/markdown-it.min.js"></script>
   <script src="./mock-data.js"></script>
   <script src="./api.js"></script>
   <script src="./app.js"></script>
