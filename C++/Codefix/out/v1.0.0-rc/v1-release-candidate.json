@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "stage": 66,
+  "report_kind": "v1_release_candidate",
+  "measured_at": "2026-08-30T11:44:04.017724+00:00",
+  "version": "1.0.0",
+  "candidate_decision": "passed",
+  "production_representative": false,
+  "model_gain_established": false,
+  "environment": {
+    "platform": "Linux-6.8.0-106-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "python": "3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0]",
+    "service_url": "http://127.0.0.1:28767",
+    "service_version": "1.0.0"
+  },
+  "source": {
+    "available": true,
+    "revision": "8cc955dc704988296ef330059bfc2a561c162092",
+    "dirty": false,
+    "changed_entry_count": 0
+  },
+  "junit": {
+    "provided": true,
+    "total": 102,
+    "passed": 102,
+    "failed": 0,
+    "skipped": 0,
+    "gate_passed": true,
+    "sha256": "4f42f672b27c2dabb6da705777bc590c12dd7c68b61725efb9f31e8205372e98"
+  },
+  "artifact": {
+    "path": "/tmp/codefix-release-dee7617-artifacts/codefix-agent-v1.0.0-linux-x86_64.tar.gz",
+    "size": 3445560,
+    "sha256": "001432dd1ceeded99fd24e11ca607bb55b24ffe123cc1391f2f4f807f71dec86",
+    "file_count": 41,
+    "deterministic_epoch": 1787270400
+  },
+  "acceptance": {
+    "stage65_passed": true,
+    "stage65_non_production_boundary_preserved": true,
+    "version_matches": true,
+    "required_inputs_present": true,
+    "packaged_cli_health_passed": true,
+    "package_secret_scan_passed": true,
+    "service_version_matches": true,
+    "junit_gate_passed": true,
+    "clean_source_provenance": true,
+    "model_canary_remains_disabled": true,
+    "public_distribution_remains_disabled": true
+  },
+  "publication": {
+    "decision": "blocked",
+    "public_distribution_authorized": false,
+    "commit_push_tag_release_authorized": false,
+    "blockers": [
+      "explicit_commit_push_tag_release_approval_missing"
+    ]
+  },
+  "input_sha256": {
+    "policy": "39bd9abe8f39e8fff5467dac9912a50639541ea82e9df8df4da7b8aa3ce03af2",
+    "stage65": "2a7af08cd54a1d780888fbad04a65c006cde38ec78323681dc6f60ad611f90e1",
+    "ctest_junit": "4f42f672b27c2dabb6da705777bc590c12dd7c68b61725efb9f31e8205372e98"
+  }
+}
