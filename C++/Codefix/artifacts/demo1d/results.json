@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "case_id": "api-5xx",
+      "task_posts": 1,
+      "task_status": "succeeded",
+      "evidence_cards": 3,
+      "process_steps": 10,
+      "localized_report_requests": 1,
+      "report_ready": true,
+      "screenshot": "api-5xx.png"
+    },
+    {
+      "case_id": "database-slow-query",
+      "task_posts": 1,
+      "task_status": "succeeded",
+      "evidence_cards": 2,
+      "process_steps": 8,
+      "localized_report_requests": 1,
+      "report_ready": true,
+      "screenshot": "database-slow-query.png"
+    },
+    {
+      "case_id": "redis-oom",
+      "task_posts": 1,
+      "task_status": "succeeded",
+      "evidence_cards": 2,
+      "process_steps": 10,
+      "localized_report_requests": 2,
+      "report_ready": true,
+      "screenshot": "redis-oom.png"
+    }
+  ]
+}
