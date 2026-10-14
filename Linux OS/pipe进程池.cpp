@@ -1,285 +1,153 @@
-#include <cerrno>
-#include <cstdio>
-#include <cstdlib>
-#include <iostream>
-#include <vector>
 
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+#include <fcntl.h>
 #include <unistd.h>
-#include <sys/wait.h>
 
-using namespace std;
-
-// 保证完整写入指定字节数
-bool WriteAll(int fd, const void* data, size_t length)
+int main(void)
 {
-    const char* p = static_cast<const char*>(data);
+    const char* path = "./myfifo";
 
-    while (length > 0)
+    // TODO 1：使用open()以只写方式打开FIFO
+    int fd = open(path, O_WRONLY); // 替换为open()调用
+
+    if (fd < 0)
     {
-        ssize_t n = write(fd, p, length);
-
-        if (n < 0 && errno == EINTR)
-            continue;
-
-        if (n <= 0)
-            return false;
-
-        p += n;
-        length -= static_cast<size_t>(n);
+        perror("open");
+        return 1;
     }
 
-    return true;
-}
+    char buffer[1024];
 
-// 读取一个完整的int任务
-// 1: 成功  0: EOF  -1: 出错
-int ReadTask(int fd, int& task)
-{
-    char* p = reinterpret_cast<char*>(&task);
-    size_t left = sizeof(task);
+    printf("client: enter messages (Ctrl+D to exit)\n");
 
-    while (left > 0)
+    // TODO 2：使用fgets()循环读取标准输入
+    // 提示：fgets(buffer, sizeof(buffer), stdin)
+    while (1)
     {
-        ssize_t n = read(fd, p, left);
+        char* line = fgets(buffer, sizeof(buffer), stdin); // 替换为fgets()调用
 
-        if (n < 0 && errno == EINTR)
-            continue;
+        if (line == NULL)
+            break;
 
-        if (n < 0)
-            return -1;
+        // TODO 3：使用strlen()获取输入内容的长度
+        size_t len = strlen(buffer); // 替换为strlen()调用
 
-        if (n == 0)
-            return left == sizeof(task) ? 0 : -1;
+        size_t done = 0;
 
-        p += n;
-        left -= static_cast<size_t>(n);
-    }
-
-    return 1;
-}
-
-// 保存一个Worker的通信信息
-struct Channel
-{
-    int wfd;
-    pid_t pid;
-};
-
-int main()
-{
-    constexpr int WORKERS = 3;
-
-    vector<Channel> channels;
-
-    cout.flush();
-
-    // =========== 第一阶段：创建进程池 ===========
-
-    for (int i = 0; i < WORKERS; ++i)
-    {
-        int fds[2] = { -1, -1 };
-        int flag = pipe(fds);
-        if (flag < 0)
+        // 确保全部字节都写入
+        while (done < len)
         {
-            perror("pipe");
-            return 1;
-        }
-        // TODO 1:
-        // 调用pipe()创建管道
-        // 如果失败，使用perror()打印错误并退出
+            // TODO 4：调用write()
+            // 从buffer + done开始写入
+            // 需要写入len - done字节
+            ssize_t n = write(fd, buffer, len - done); // 替换为write()调用
 
-
-        // TODO 2:
-        // 使用fork()创建子进程
-        pid_t pid = fork(); // 替换为正确的调用
-
-        if (pid < 0)
-        {
-            perror("fork");
-            close(fds[0]);
-            close(fds[1]);
-            return 1;
-        }
-
-        if (pid == 0)
-        {
-            // =========== Worker子进程 ===========
-
-            // TODO 3:
-            // 子进程只负责读取任务
-            // 关闭自己管道的写端
-            close(fds[1]);
-            for (const auto& a : channels)
+            if (n < 0 && errno == EINTR)
             {
-                close(a.wfd);
-            }
-            // TODO 4:
-            // 关闭从Master继承的历史管道写端
-            // 提示：遍历channels，关闭ch.wfd
-
-
-            int task = 0;
-            int result = 0;
-
-            // TODO 5:
-            // 调用ReadTask()，循环读取任务
-            // result == 1：正常处理
-            // result == 0：收到EOF，退出循环
-            // result == -1：读取失败
-
-            while (true)
-            {
-                result = ReadTask(fds[0], task);
-
-                if (result == 0)
-                    break;
-
-                if (result < 0)
-                {
-                    cerr << "ReadTask failed" << endl;
-                    break;
-                }
-
-                // TODO 6:
-                // 打印当前Worker PID以及任务编号
-                // 提示：getpid()、cout、task
-                cout << "Worker:" << getpid() << "Executes task" << task << endl;
-
+                continue;
             }
 
-            // TODO 7：
-            // 关闭当前Worker管道的读端
-            close(fds[0]);
+            if (n < 0)
+            {
+                perror("write");
+                close(fd);
+                return 1;
+            }
 
-            // 子进程结束
-            _exit(result == 0 ? 0 : 1);
-        }
+            if (n == 0)
+            {
+                fprintf(stderr, "write returned zero\n");
+                close(fd);
+                return 1;
+            }
 
-        // =========== Master父进程 ===========
-
-        // TODO 8：
-        // Master只向Worker写任务
-        // 关闭当前管道的读端
-        close(fds[0]);
-        // 保存管道写端和子进程PID
-        channels.push_back(Channel{ fds[1], pid });
-    }
-
-    // =========== 第二阶段：分发任务 ===========
-
-    for (int task = 0; task < 9; ++task)
-    {
-        // 使用轮询策略选择Worker
-        Channel& ch =
-            channels[task % channels.size()];
-
-        // TODO 9：
-        // 调用WriteAll()向Worker发送task
-        // 注意需要传入task的地址及字节数
-
-        bool success = WriteAll(ch.wfd, &task, sizeof(task)); // 替换为WriteAll()调用
-
-        if (!success)
-        {
-            cerr << "Failed to send task "
-                << task << endl;
+            done += (size_t)n;
         }
     }
 
-    // =========== 第三阶段：关闭通信通道 ===========
-
-    // TODO 10：
-    // 遍历channels
-    // 关闭Master持有的所有写端
-    // 让Worker在读取完任务后收到EOF
-    for (auto a : channels)
-    {
-        close(a.wfd);
-    }
-
-    // =========== 第四阶段：回收子进程 ===========
-
-    // TODO 11：
-    // 遍历channels
-    // 使用waitpid()等待每个Worker退出
-    for (auto a : channels)
-    {
-        int status = 0;
-        pid_t n = waitpid(a.pid, &status, 0);
-        if (n < 0)
-        {
-            perror("wait fail");
-            return -1;
-        }
-    }
-
-    cout << "Master finished." << endl;
+    // TODO 5：关闭FIFO写端，通知服务器EOF
+    close(fd);
 
     return 0;
 }
 
 
-
-
-
-// #include <iostream>
-// #include <string>
-// #include <cstdio>
-// #include <unistd.h>
-// #include <sys/types.h>
-// #include <sys/wait.h>
-
-// int main()
-// {
-//     int fd[2];
-
-//     int ret = pipe(fd);
-//     if(ret < 0)
-//     {
-//         perror("pipe");
-//         return -1;
-//     }
-//     pid_t pid = fork(); 
-
-//     if (pid < 0)
-//     {
-//         perror("fork");
-//         close(fd[0]);
-//         close(fd[1]);
-//         return 1;
-//     }
-//     else if (pid == 0)
-//     {
-//        close(fd[1]);
-
-
-//         char buffer[100] = {};
-
-//         // TODO 4：调用 read()
-//         ssize_t n = read(fd[0],buffer,sizeof(buffer)); // 替换为正确的调用
-
-//         if (n > 0)
-//         {
-//             buffer[n] = '\0';
-//             std::cout << buffer << std::endl;
-
-//         }
-//         else if (n < 0)
-//         {
-//             perror("read");
-//         }
-
-//         close(fd[0]);
-//         return n < 0 ? 1 : 0;
-//     }
-//     else
-//     {
-//         close(fd[0]);
-//         std::string msg = "i am father";
-//         write(fd[1],msg.c_str(),msg.size());
-//         close(fd[1]);
-//         wait(NULL);
-//     }
-
-//     return 0;
-// }
+//#include <errno.h>
+//#include <stdio.h>
+//#include <sys/stat.h>
+//#include <fcntl.h>
+//#include <unistd.h>
+//
+//int main(void)
+//{
+//    const char* path = "./myfifo";
+//    if (mkfifo("myfifo", 0666) < 0 && errno != EEXIST)
+//    {
+//        perror("make fifo fail");
+//        return 1;
+//    }
+//    // TODO 1：使用mkfifo()创建命名管道
+//    // 权限设置为0600
+//    // 如果创建失败且errno != EEXIST，打印错误并退出
+//
+//
+//    printf("server: waiting for client...\n");
+//
+//    // TODO 2：使用open()以只读方式打开FIFO
+//    // 注意：默认情况下可能阻塞等待客户端
+//    int fd = open(path, O_RDONLY); // 替换为正确的open()调用
+//
+//    if (fd < 0)
+//    {
+//        perror("open");
+//        return 1;
+//    }
+//
+//    char buffer[1024];
+//
+//    int exit_code = 0;
+//
+//    // 循环接收客户端消息
+//    while (1)
+//    {
+//        // TODO 3：调用read()从管道读取数据
+//        // 最多读取sizeof(buffer)字节
+//        ssize_t n = read(fd, buffer, sizeof(buffer)); // 替换为read()调用
+//
+//        if (n > 0)
+//        {
+//            fwrite(buffer, sizeof(char), (size_t)n, stdout);
+//            fflush(stdout);
+//            // TODO 4：使用fwrite()输出实际读取的字节
+//            // 然后调用fflush(stdout)刷新输出
+//
+//        }
+//        else if (n == 0)
+//        {
+//            printf("\nserver: client closed\n");
+//            break;
+//        }
+//        else if (errno != EINTR)
+//        {
+//            perror("read");
+//            exit_code = 1;
+//            break;
+//        }
+//        // 如果errno == EINTR，继续下一次循环
+//    }
+//
+//    // TODO 5：使用close()关闭FIFO读端
+//    close(fd);
+//
+//    // TODO 6：使用unlink()删除FIFO文件
+//    // 建议判断unlink()是否成功
+//    int flag = unlink(path);
+//    if (flag < 0)
+//    {
+//        perror("unlink fail");
+//        return 1;
+//    }
+//    return exit_code;
+//}
