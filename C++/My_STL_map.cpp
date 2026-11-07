@@ -357,9 +357,6 @@ struct RBTreeIterator
 		return _node == s._node;
 	}
 };
-
-
-
 // 注意：红黑树完整操作参考课堂代码
 // 此处给红黑树添加迭代器，其他用不到的操作暂被拿掉，只留下红黑树构建的核心操作
 template<class K, class T, class KeyOfT>
