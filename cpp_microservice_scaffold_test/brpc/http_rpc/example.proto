@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package example;
+
+option cc_generic_services = true;
+
+// 人员信息请求
+message PersonReq {
+    optional string rid = 1;
+    optional string ssid = 2;
+    optional string uid = 3;
+    optional string name = 4;
+    optional int32 age = 5;
+    repeated string skills = 6;
+    map<string, float> scores = 7;
+}
+
+// 人员信息响应
+message PersonRsp {
+    optional string rid = 1;
+    optional string msg = 2;
+}
+
+// 字典请求
+message DictReq {
+    optional string rid = 1;
+    optional string msg = 2;
+}
+
+// 字典响应
+message DictRsp {
+    optional string rid = 1;
+    optional string msg = 2;
+}
+
+// 课件使用 DictoryMap 这一名称，保持不变
+service RpcService {
+    rpc DictoryMap(DictReq) returns (DictRsp);
+    rpc PersonHello(PersonReq) returns (PersonRsp);
+}

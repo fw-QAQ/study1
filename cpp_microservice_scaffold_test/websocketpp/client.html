@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <title>WebSocketpp Test</title>
+</head>
+
+<body>
+    <h2>WebSocketpp Echo 实验</h2>
+
+    <p id="status">正在连接...</p>
+
+    <input
+        type="text"
+        id="message"
+        placeholder="请输入消息"
+    >
+
+    <button id="submit">发送</button>
+
+    <h3>消息记录</h3>
+
+    <ul id="messages"></ul>
+
+    <script>
+        // 1. 创建 WebSocket 对象
+        // 自动连接到当前页面对应的服务器
+        const websocket = new WebSocket(
+            "ws://" + window.location.host
+        );
+
+        const status = document.querySelector("#status");
+        const input = document.querySelector("#message");
+        const button = document.querySelector("#submit");
+        const messages = document.querySelector("#messages");
+
+        // 在页面中添加消息记录
+        function addMessage(text) {
+            const li = document.createElement("li");
+            li.textContent = text;
+            messages.appendChild(li);
+        }
+
+        // 2. 连接成功回调
+        websocket.onopen = function() {
+            console.log("连接建立");
+
+            status.textContent = "WebSocket 已连接";
+
+            addMessage("连接成功");
+        };
+
+        // 3. 收到服务端消息
+        websocket.onmessage = function(e) {
+            console.log("收到消息: " + e.data);
+
+            addMessage("Server: " + e.data);
+        };
+
+        // 4. 连接异常回调
+        websocket.onerror = function() {
+            console.log("连接异常");
+
+            status.textContent = "WebSocket 连接异常";
+        };
+
+        // 5. 连接关闭回调
+        websocket.onclose = function() {
+            console.log("连接关闭");
+
+            status.textContent = "WebSocket 已断开";
+        };
+
+        // 6. 点击按钮发送消息
+        button.onclick = function() {
+            if (websocket.readyState !== WebSocket.OPEN) {
+                addMessage("当前连接不可用");
+                return;
+            }
+
+            const text = input.value;
+
+            console.log("发送消息: " + text);
+
+            websocket.send(text);
+
+            addMessage("Client: " + text);
+
+            input.value = "";
+        };
+    </script>
+</body>
+
+</html>
