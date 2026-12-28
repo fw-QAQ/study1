@@ -1,14 +1,17 @@
 #include <cstdint>
+#include <cerrno>
 #include <iostream>
 #include <optional>
 #include <sstream>
 #include <cstdlib>
 #include <memory>
+#include <stdexcept>
 
 #include "fdfs.h"
 
 #include <fastcommon/logger.h>
 #include <fastdfs/fdfs_client.h>
+#include <fastdfs/fdfs_shared_func.h>
 namespace bitefdfs
 {
 
@@ -21,7 +24,7 @@ void FDFSClient::init(const fdfs_settings &settings)
     if (settings.trackers.empty())
     {
         std::cerr << "没有配置 Tracker 服务器" << std::endl;
-        std::abort();
+        throw std::invalid_argument("没有配置 FastDFS Tracker 服务器");
     }
 
     std::stringstream ss;
@@ -54,12 +57,17 @@ void FDFSClient::init(const fdfs_settings &settings)
             << STRERROR(ret)
             << std::endl;
 
-        std::abort();
+        throw std::runtime_error("FastDFS 全局配置初始化失败");
     }
 }
 
 void FDFSClient::destroy()
 {
+    // 调用前必须已等待全部文件请求结束；客户端销毁接口不会释放独立的连接池。
+    if (g_use_connection_pool)
+    {
+        fdfs_connection_pool_destroy();
+    }
     fdfs_client_destroy();
 }
 
@@ -116,15 +124,15 @@ std::optional<std::string> FDFSClient::upload_from_file(
   char file_id[256] = {0};
 
   int ret = storage_upload_by_filename1(
-    tracker_server,  
-    nullptr,        
-    0,               
-    path.c_str(),          
-    nullptr,         
-    nullptr,         
-    0,              
-    nullptr,         
-    file_id          
+    tracker_server,
+    nullptr,
+    0,
+    path.c_str(),
+    nullptr,
+    nullptr,
+    0,
+    nullptr,
+    file_id
 );
     tracker_close_connection(tracker_server);
     if (ret != 0)
@@ -255,6 +263,13 @@ bool FDFSClient::remove(const std::string& file_id)
     );
 
     tracker_close_connection(tracker_server);
+
+    // 删除成功或远端已不存在均满足删除目的，允许数据库删除失败后安全重试。
+    // 连接、认证及其他存储故障仍返回 false，不能被当作文件不存在。
+    if (ret == ENOENT)
+    {
+        return true;
+    }
 
     if (ret != 0)
     {

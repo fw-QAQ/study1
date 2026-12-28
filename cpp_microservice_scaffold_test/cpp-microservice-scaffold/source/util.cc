@@ -40,7 +40,7 @@ std::string Random::code() {
 
   const std::string chars = "0123456789abcdef";
 
-  
+
   std::string ret ="";
   for(int i = 0;i < 32;i++)
   {

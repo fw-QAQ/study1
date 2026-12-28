@@ -104,7 +104,7 @@ std::stringstream MailClient::codeBody(
     body << "Content-Type: text/html; charset=UTF-8\r\n";
     body << "\r\n";
     body << "<html><body>";
-    body << "<p>Your verification code: <b>" << code <<"  " << " 5 minutes" << "</b></p>";
+    body << "<p>你的验证码是: <b>" << code <<"  " << " 将在5分钟后失效" << "</b></p>";
     body << "</body></html>\r\n";
 
 

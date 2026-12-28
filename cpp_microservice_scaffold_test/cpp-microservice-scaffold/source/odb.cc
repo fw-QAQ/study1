@@ -12,7 +12,7 @@ std::shared_ptr<odb::database>DBFactory::mysql(const mysql_settings& settings)
 {
 
     if(settings.port == 0 || settings.port > 65535
-        || settings.connection_pool_size <= 0 
+        || settings.connection_pool_size <= 0
         ||settings.host.empty()
         ||settings.user.empty()
         ||settings.db.empty()
@@ -40,7 +40,7 @@ std::shared_ptr<odb::database>DBFactory::mysql(const mysql_settings& settings)
             0,
             std::move(pool)
         );
-    return db; 
+    return db;
 }
 
 } // namespace biteodb

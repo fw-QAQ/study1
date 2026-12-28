@@ -119,8 +119,14 @@ private:
 class RpcServerFactory
 {
 public:
-    // 创建并启动 RPC Server
-    // 约定：Service 必须使用 new 创建
+    /**
+     * @brief 绑定接口并启动 RPC 监听，通用选项在工厂内统一设置。
+     * @param port 监听端口，0 由系统分配。
+     * @param svc 用 new 创建的接口；调用后始终由工厂或 brpc 回收，调用方不能再 delete。
+     * @return 成功返回已监听服务器，空接口、绑定或监听失败返回 nullptr。
+     * @throws std::exception 组件创建异常；接口仍会回收。调用前须初始化 bitelog。
+     * @note 服务器拥有接口；关闭前调用方须 Stop/Join 等待在途请求结束。
+     */
     static std::shared_ptr<brpc::Server> create(
         int port,
         google::protobuf::Service* svc

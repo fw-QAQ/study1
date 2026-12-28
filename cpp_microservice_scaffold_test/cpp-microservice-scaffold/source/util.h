@@ -6,7 +6,7 @@
 #include <random>
 namespace biteutil
 {
-class FUTIL { 
+class FUTIL {
 public:
         static bool read(const std::string &filename, std::string &body);
         static bool write(const std::string &filename, const std::string &body);
